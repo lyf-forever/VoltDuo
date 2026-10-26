@@ -1,3 +1,5 @@
+# ─── C 通用产物（dsp/ 与 mgr/ 共用，GitHub C 模板）───
+
 # Prerequisites
 *.d
 
@@ -53,3 +55,36 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# ─── Python（ems/）───
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ─── TI CCS（dsp/）工程产物 ───
+Debug/
+Release/
+*.launch
+*.ccsproject.bak
+
+# ─── Keil MDK（mgr/）工程产物 ───
+Objects/
+Listings/
+*.uvguix.*
+*.uvgu.*
+JLinkLog.txt
+*.dep
+*.iex
+*.htm
+*.crf
+
+# ─── RT-Thread Env（mgr/）───
+build/
+.sconsign.dblite
+
+# ─── 编辑器与系统 ───
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
