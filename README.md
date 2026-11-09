@@ -1,12 +1,73 @@
-# VoltDuo
-VoltDuo: an energy-storage dual-core controller learning bench — DSP power loop (C2000→HX2000) × RT-Thread management core × PC EMS-lite/BMS simulator, with quantified acceptance tests
+# VoltDuo · 储能双核控制器
 
-本工程的目录结构
-VoltDuo/
-├── dsp/        # 控制核：C2000→HX2000 CCS 工程（C）
-├── mgr/        # 管理核：APM32F407/GD32H7 + RT-Thread（C）
-├── ems/        # PC 端：EMS-lite + BMS 模拟器 + 电表模拟（Python）
-├── common/     # 核间帧协议等跨端共享定义（单一事实来源）
-├── docs/       # 架构图、接口文档、技术报告
-└── tools/      # 验收测试与抓包分析脚本
+> 一台可演示、可复现、可量化验收的储能功率控制器教学样机：**DSP 功率环 × RT-Thread 管理核 × PC 端 EMS/BMS 仿真**。
+> 面向电力电子 / 储能方向的作品集项目，16 周、千元级台架、全程 24V 低压安全边界。
 
+![VoltDuo 系统架构](docs/figs/arch.png)
+
+## 它是什么
+
+储能变流器（PCS）的真实产品是"主控 + 管理"双芯片架构：**DSP 负责微秒级控制环路，MCU 负责系统管理与总线通信**。VoltDuo 把这个结构完整复刻到台架规模：
+
+| 层 | 载体 | 职责 | 时间尺度 |
+|---|---|---|---|
+| 功率层 | DSP（TI C2000 → 国产 HX2000） | 20kHz PWM、电压电流双闭环、逐波限流 | 微秒级 |
+| 管理层 | APM32F407 / 自制 GD32H7 + RT-Thread | 核间帧、CAN/Modbus、功率限值仲裁、日志、A/B OTA | 毫秒级 |
+| 监控与仿真层 | PC（Python） | EMS-lite 策略与约束演示；BMS 与电表模拟 | 秒级 |
+| 安全层 | 硬件比较器 + 独立看门狗 + 断路器 | 逐波限流、过压脱扣、急停 | 微秒~毫秒级 |
+
+**四条设计铁律**：功率环不跑 RTOS · RTOS 内不做阻塞式协议解析 · 保护不依赖软件 · 任一失效下一层必须能独立进入安全状态。
+
+## 目录导航
+
+| 目录 | 内容 | 入口 |
+|---|---|---|
+| [`dsp/`](dsp/README.md) | 控制核：ePWM/ADC/CMPSS、双闭环 PI、三级保护、SPI 核间帧 | [README](dsp/README.md) |
+| [`mgr/`](mgr/README.md) | 管理核：RT-Thread 任务架构、Modbus、CAN、日志、OTA | [README](mgr/README.md) |
+| [`ems/`](ems/README.md) | PC 端：EMS-lite 上位机、BMS 模拟器、电表模拟 | [README](ems/README.md) |
+| [`common/`](common/README.md) | 跨端共享定义（核间帧协议等单一事实来源） | [README](common/README.md) |
+| [`docs/`](docs/README.md) | 实施方案、架构图、接口文档、技术报告与验收记录 | [README](docs/README.md) |
+| [`tools/`](tools/README.md) | 故障注入、轮询探测、老化分析等验收脚本 | [README](tools/README.md) |
+
+## 十六周里程碑
+
+| 阶段 | 周次 | 目标 | 关键交付 |
+|---|---|---|---|
+| 一 · 功率闭环 | W1-6 | ePWM/ADC → 开环 Buck → 双闭环 PI 整定 | 恒压闭环样机 |
+| 二 · 国产迁移 | W7-8 | C2000 代码迁至 HX2000 并复验时序 | 国产 DSP 工程（**唯一可整体跳过**的阶段） |
+| 三 · 系统集成 | W9-14 | SPI 核间帧 + CAN/BMS 联调 + 管理核框架 + 三级保护 | 双核系统 + 完整保护链 |
+| 四 · 验收交付 | W15-16 | 系统联调、72h 老化、故障注入 | 作品集与技术报告 |
+
+进度落后则降级为 24 周节奏，里程碑顺序不变。
+
+## 量化验收指标
+
+| # | 指标 | 目标 |
+|---|---|---|
+| 1 | 控制环抖动 | < 1 µs |
+| 2 | 硬件保护动作延迟 | < 100 µs |
+| 3 | 负载阶跃恢复 | 超调 <10%、恢复 <2 ms |
+| 4 | CAN 负载与丢帧 | 负载 <60%、丢帧可统计 |
+| 5 | Modbus 轮询周期 | < 100 ms |
+| 6 | SOC 模拟误差 | < 3% |
+| 7 | 看门狗恢复 | < 2 s |
+| 8 | 72h 老化 | 无复位、无丢帧、堆栈水位恒定 |
+| 9 | OTA 回滚 | 坏包拒刷、断电可回滚 |
+| 10 | 台架效率 | ≥ 85%（参考值） |
+
+未达标项如实记录原因与改进方向——真实的失败分析比虚假的通过更有价值。记录表见 [`docs/README.md`](docs/README.md)。
+
+## 安全边界
+
+- 全程 **24V 及以下**母线，限流源供电，不接触市电；
+- 不做并网与市电实验（锁相与软启动仅在仿真中了解原理）；
+- 不使用真实高压电池包，BMS 为软件模拟；
+- 改动功率级前断电并放掉电容；示波器使用差分探头或隔离通道。
+
+## 参考来源
+
+母方案集（`docs/嵌入式项目方案集_GLM.docx` / `_DS.docx`）、BMS 实战框架、开源工商业储能 EMS 参考实现、行业储能 EMS 技术方案——详见 [docs/README.md](docs/README.md) 与实施方案 V1.2 附录 A。
+
+## 许可
+
+[MIT](LICENSE)
