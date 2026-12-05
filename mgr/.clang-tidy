@@ -1,0 +1,3 @@
+# 厂商 DAL 使用伞形头 apm32f4xx_dal.h；
+# misc-include-cleaner 会误报“未直接使用”，且拆成窄头会导致类型缺失。
+Checks: '-misc-include-cleaner'
