@@ -1,9 +1,10 @@
 <!-- =========== ai-ds add begin =========== -->
-# device/voltduo_board —— 本板 BSP（VoltDuo 管理核）
+# device/voltduo_board —— 本板器件绑定
 
-按 **VoltDuo 实际板卡**编写的板载器件适配，提供 LED 等器件语义接口。
+只描述"VoltDuo 这块板子上，器件接在哪个引脚、什么极性"；亮灭逻辑在
+`device/generic/led`，闪烁策略在 `component/blink`。
 
-## 器件与引脚（本板）
+## 器件与引脚
 
 | 器件 | 引脚 | 极性 |
 |---|---|---|
@@ -11,22 +12,28 @@
 | D3 蓝灯 | PB1 | 低电平点亮 |
 | D4 绿灯 | — | 电源指示灯，直连 GND，不受控 |
 
-按键 PE3-PE6 暂未封装，等实际用到再在本目录加 `voltduo_key_*`。
+按键 PE3-PE6 暂未封装，等实际用到再加 `board_key`。
 
 ## 接口
 
 ```c
-typedef enum { VOLTDUO_LED_RED = 0, VOLTDUO_LED_BLUE, VOLTDUO_LED_COUNT } voltduo_led_t;
+typedef enum board_led_id_e {
+    BOARD_LED_RED = 0,
+    BOARD_LED_BLUE,
+    BOARD_LED_COUNT
+} board_led_id_t;
 
-void voltduo_led_on(voltduo_led_t led);
-void voltduo_led_off(voltduo_led_t led);
-void voltduo_led_toggle(voltduo_led_t led);
-void voltduo_led_all_off(void);
+void board_led_init(void);
+void board_led_on(board_led_id_t id);
+void board_led_off(board_led_id_t id);
+void board_led_toggle(board_led_id_t id);
+void board_led_all_off(void);
+void board_led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
 ```
 
 ## 依赖与前提
 
-- 引脚定义在 `bsp/include/apm32f4xx_gpio_cfg.h`（`BOARD_LED_*` 宏），GPIO 初始化在 `bsp` 的 `DAL_GPIO_Config()`；
-- 调用前必须先执行 `DAL_DeviceConfig()`；
-- 本层不直接操作寄存器，只做器件语义。
+- 引脚宏来自 `bsp/include/apm32f4xx_gpio_cfg.h`；GPIO 时钟与模式由 `bsp` 的 `DAL_GPIO_Config()` 配置；
+- 调用 `board_led_*` 前必须先执行 `DAL_DeviceConfig()` 和 `board_led_init()`；
+- 本目录不直接操作寄存器。
 <!-- =========== ai-ds add end =========== -->

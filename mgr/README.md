@@ -41,11 +41,13 @@ mgr/
 │   ├── modbus/                 # Modbus TCP/RTU（规划，第 11-12 周）
 │   └── ota/                    # A/B 分区 OTA（规划，第 13-14 周）
 ├── device/                     # 设备层：器件语义
-│   └── voltduo_board/          # 本板 BSP（LED：PB0 红 / PB1 蓝）
+│   ├── generic/                # 通用器件驱动（LED 等，参数化引脚）
+│   └── voltduo_board/          # 本板绑定（LED：PB0 红 / PB1 蓝）
 ├── bsp/                        # 板级层：时钟/引脚/外设实例/中断
 │   ├── include/                # 7 个 *_cfg.h + apm32f4xx_int.h
 │   └── src/                    # 6 个 *_cfg.c + apm32f4xx_int.c
-├── component/                  # 组件层：环形缓冲/CRC/PID（当前为空）
+├── component/                  # 组件层：纯逻辑、可单测
+│   └── blink/                  # 闪烁引擎（不依赖硬件）
 ├── platform/                   # 平台层：厂商库（外部 SDK）
 ├── ld/apm32f407xg_flash.ld     # 链接脚本
 ├── cmake/arm-none-eabi.cmake   # 工具链文件

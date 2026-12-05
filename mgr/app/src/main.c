@@ -3,19 +3,23 @@
  * @file    main.c
  * @brief   VoltDuo 管理核应用入口 —— 最小验证：串口心跳 + LED 交替
  *
- * 依赖方向：app → service/log、device/voltduo_board → bsp → platform
+ * 依赖方向：app → service/log、device/voltduo_board、component/blink → bsp → platform
  */
 
 #include "main.h"
 #include "apm32f4xx_device_cfg.h"
-#include "drv_led.h"
+#include "board_led.h"
+#include "blink.h"
 #include "log.h"
 
 #define HEARTBEAT_STR   "lyf\r\n"
-#define LOOP_DELAY      9000000U    /* 约 0.5 s @168MHz，仅作粗略延时 */
+#define HEARTBEAT_MS    500U        /* 心跳与 LED 半周期 */
+#define LOOP_DELAY      20000U      /* 约 0.5~0.7 ms @168MHz，粗略节拍 */
 
 static void DelayLoop(volatile uint32_t count);
-static void LED_ToggleAlternate(void);
+static void App_LedWrite(uint8_t on);
+
+static blink_t s_blink;
 
 int main(void)
 {
@@ -27,21 +31,29 @@ int main(void)
         " UART1 = PA9/PA10 @115200\r\n"
         " LED   = PB0(red) / PB1(blue), active-low\r\n"
         "================================\r\n";
+    uint32_t last_beat;
 
     /* 板级：时钟 + GPIO + USART1 + CAN1(待实现) + NVIC */
     DAL_DeviceConfig();
 
-    /* 器件层：LED 默认熄灭（引脚已由 bsp 初始化） */
-    voltduo_led_all_off();
+    /* 器件层：绑定本板 LED；闪烁策略交给 component/blink */
+    board_led_init();
+    blink_init(&s_blink, HEARTBEAT_MS, App_LedWrite);
 
     LOG_Print("%s", banner);
+    last_beat = DAL_GetTick();
 
     for (;;)
     {
-        LOG_Print("%s", HEARTBEAT_STR);
+        uint32_t now = DAL_GetTick();
 
-        /* 红蓝交替：一亮一灭 */
-        LED_ToggleAlternate();
+        blink_tick(&s_blink, now);
+
+        if ((uint32_t)(now - last_beat) >= HEARTBEAT_MS)
+        {
+            last_beat = now;
+            LOG_Print("%s", HEARTBEAT_STR);
+        }
 
         DelayLoop(LOOP_DELAY);
     }
@@ -56,22 +68,10 @@ static void DelayLoop(volatile uint32_t count)
 }
 
 /**
- * @brief  红蓝交替：一个亮、另一个灭
+ * @brief  闪烁输出：on=1 红亮蓝灭，on=0 红灭蓝亮
  */
-static void LED_ToggleAlternate(void)
+static void App_LedWrite(uint8_t on)
 {
-    static uint8_t phase = 0U;
-
-    phase = !phase;
-    if (phase)
-    {
-        voltduo_led_on(VOLTDUO_LED_RED);
-        voltduo_led_off(VOLTDUO_LED_BLUE);
-    }
-    else
-    {
-        voltduo_led_off(VOLTDUO_LED_RED);
-        voltduo_led_on(VOLTDUO_LED_BLUE);
-    }
+    board_led_set_alternate(on);
 }
 /* =========== ai-ds modify end =========== */

@@ -76,25 +76,37 @@ for f in "$ROOT"/bsp/src/*.c; do
 done
 ```
 
-## 3b. 写本板 BSP
+## 3b. 写 LED 三层
 
-`device/` 下按本板写板载器件适配：
+本板 LED 拆成三层，避免"驱动 / 行为 / 板级事实"混在一起：
 
-`device/voltduo_board/include/drv_led.h`
+1. **通用驱动** `device/generic/{include/led.h,src/led.c}`：参数化端口、引脚、极性。
 
-```c
-typedef enum { VOLTDUO_LED_RED = 0, VOLTDUO_LED_BLUE, VOLTDUO_LED_COUNT } voltduo_led_t;
-void voltduo_led_on(voltduo_led_t led);
-void voltduo_led_off(voltduo_led_t led);
-void voltduo_led_toggle(voltduo_led_t led);
-void voltduo_led_all_off(void);
-```
+   ```c
+   typedef struct led_s {
+       GPIO_TypeDef *port;
+       uint16_t      pin;
+       uint8_t       active_low;
+   } led_t;
 
-`device/voltduo_board/src/drv_led.c` 用一张枚举→引脚表实现，引脚宏来自 `bsp`：
+   void led_bind(led_t *led, GPIO_TypeDef *port, uint16_t pin, uint8_t active_low);
+   void led_on(led_t *led);
+   void led_off(led_t *led);
+   void led_toggle(led_t *led);
+   ```
 
-```c
-static const uint16_t s_ledPin[VOLTDUO_LED_COUNT] = { BOARD_LED_RED_PIN, BOARD_LED_BLUE_PIN };
-```
+2. **本板绑定** `device/voltduo_board/{include/board_led.h,src/board_led.c}`：把 PB0/PB1、低电平点亮绑定到 `led_t`。
+
+   ```c
+   typedef enum board_led_id_e {
+       BOARD_LED_RED = 0, BOARD_LED_BLUE, BOARD_LED_COUNT
+   } board_led_id_t;
+
+   void board_led_init(void);
+   void board_led_set_alternate(uint8_t red_on);
+   ```
+
+3. **闪烁引擎** `component/blink/{include/blink.h,src/blink.c}`：纯逻辑，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED。
 
 同时要在 `bsp` 里补三处（都属于"本板事实"）：
 
@@ -108,7 +120,7 @@ static const uint16_t s_ledPin[VOLTDUO_LED_COUNT] = { BOARD_LED_RED_PIN, BOARD_L
 2. `bsp/src/apm32f4xx_gpio_cfg.c` 的 `DAL_GPIO_Config()` 里开 GPIOB 时钟、配推挽输出、上电置高（熄灭）；
 3. `DAL_DeviceConfig()` 按顺序调用：时钟 → GPIO → USART1 → CAN1 → NVIC；LED 由 `DAL_GPIO_Config()` 初始化。
 
-`app/src/main.c` 里把官方 `BOARD_LED_On(LED2/LED3)` 换成 `voltduo_led_on(VOLTDUO_LED_RED/BLUE)`，并 include `drv_led.h`。
+`app/src/main.c` 用 `board_led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `board_led_set_alternate(on)`。
 
 ## 4. 只改板级差异
 
@@ -169,15 +181,24 @@ void DAL_CAN1_Config(void)
 
 ```c
 DAL_DeviceConfig();
-voltduo_led_all_off();
+board_led_init();
+blink_init(&s_blink, 500U, App_LedWrite);
 LOG_Print("%s", banner);
 
 for (;;)
 {
-    LOG_Print("%s", "lyf
+    uint32_t now = DAL_GetTick();
+
+    blink_tick(&s_blink, now);
+
+    if ((uint32_t)(now - last_beat) >= 500U)
+    {
+        last_beat = now;
+        LOG_Print("%s", "lyf
 ");
-    LED_ToggleAlternate();
-    DelayLoop(9000000U);
+    }
+
+    DelayLoop(20000U);
 }
 ```
 
@@ -329,7 +350,7 @@ PY
 | 烧录成功但串口无输出 | 开串口太晚（banner 只在启动时打印一次） | 先开串口再 `pyocd reset` |
 | 串口乱码 | `HSE_VALUE` 与 `PLLB` 不匹配 | 两者必须同为 25 MHz 口径 |
 | `pyocd list` 显示 F103 | 探针自报自身固件型号 | 用 `read32 0xE0042000` 读 `0x0009a413` 校验 |
-| 自检通过但板上灯不亮 | 驱动的是官方板引脚（PE5/PE6），不是本板 PB0/PB1 | 用 `voltduo_led_on()`；确认引脚宏与硬件一致 |
+| 自检通过但板上灯不亮 | 驱动的是官方板引脚（PE5/PE6），不是本板 PB0/PB1 | 用 `board_led_*()`；确认引脚宏与硬件一致 |
 
 ## 10. 完成检查表
 

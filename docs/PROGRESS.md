@@ -149,6 +149,14 @@
 
 ---
 
+### 2026-12-06 · 拆分通用 LED 驱动 / 本板绑定 / 闪烁引擎
+- `device/generic/led`：参数化 `led_t`（port/pin/active_low），提供 `led_bind/on/off/toggle/write`，不绑定具体板。
+- `device/voltduo_board/board_led`：把 PB0/PB1、低电平点亮绑定到 `led_t`，对外 `board_led_*`。
+- `component/blink`：纯逻辑闪烁引擎，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED，可在 PC 单测。
+- 删除 `drv_led.h/.c` 与空的 `device/common` 占位；`main.c` 改为 `board_led_init()` + `blink_init(..., 500ms, ...)`，心跳与 LED 均用 `DAL_GetTick()` 定时。
+- 验证：**FLASH 13320 B (1.27%) / RAM 2120 B (1.62%)**；串口 banner + 周期 `lyf`；`GPIOB ODR` 在 `0x2`/`0x1` 间切换。
+- 文档：各级 README、`mgr/README` 目录树、移植教程同步。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |
