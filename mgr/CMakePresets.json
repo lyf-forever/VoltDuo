@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 20, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "apm32-debug",
+      "displayName": "APM32F407VG (arm-none-eabi-gcc + Ninja, Debug)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "APM32F4_SDK": "D:/Embedded_learn/APM32/APM32F4/APM32F4xx_DAL_SDK_V1.3.2"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "apm32-debug",
+      "configurePreset": "apm32-debug"
+    }
+  ]
+}

@@ -20,6 +20,10 @@
 ## 二、架构与接口文档
 
 - [x] `figs/arch.png` —— 系统架构图（双核主干 + 独立安全层）
+- [x] [`design-log-system.md`](design-log-system.md) —— 管理核日志系统定稿（统一帧、异步队列、多后端、持久化与崩溃保存）
+- [x] [`logSystem_implyment.md`](logSystem_implyment.md) —— 日志系统 v1 实施规划（分步、接口、验收、常见坑）
+- [x] [`tutorial-mgr-port.md`](tutorial-mgr-port.md) —— 从零移植管理核最小工程的完整教程（六层目录、构建、烧录、验证、踩坑）
+- [x] [`../mgr/README.md`](../mgr/README.md) —— 管理核：任务划分、六层结构、构建与验证
 - [ ] `interface-frame.md` —— 核间帧协议（与 `../common/voltduo_frame.h` 同步更新）
 - [ ] `interface-bus.md` —— 总线矩阵与故障隔离策略（SPI / CAN 2.0B / RS-485 / Modbus TCP）
 - [ ] `acceptance.md` —— 量化验收指标表（10 项）
@@ -28,8 +32,7 @@
 
 | 日期 | 标题 | 关联里程碑 | 一句话结论 |
 |---|---|---|---|
-| — | *示例：最坏中断延迟的定位* | 第 1-2 周 | *GPIO 翻转+示波器统计定位到临界区过长* |
-| — | — | — | — |
+| — | *暂无（命名：`YYYYMMDD-主题.md`）* | — | — |
 
 预期必写报告：环路整定过程（含失败记录）、最坏中断延迟定位、保护延迟实测、SOC 误差对比、OTA 回滚演示。
 

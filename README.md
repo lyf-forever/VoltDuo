@@ -29,6 +29,8 @@
 | [`docs/`](docs/README.md) | 实施方案、架构图、接口文档、技术报告与验收记录 | [README](docs/README.md) |
 | [`tools/`](tools/README.md) | 故障注入、轮询探测、老化分析等验收脚本 | [README](tools/README.md) |
 
+> **当前进度**：阶段 0 完成 —— DSP 工具链与管理核最小工程（六层结构、串口心跳、LED）已打通；CAN 板级配置待实现。实时记录见 [`docs/PROGRESS.md`](docs/PROGRESS.md)。
+
 ## 十六周里程碑
 
 | 阶段 | 周次 | 目标 | 关键交付 |

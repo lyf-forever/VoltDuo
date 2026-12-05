@@ -45,6 +45,108 @@
 - 导入 `gpio_ex2_toggle`，SysConfig 改引脚 **GPIO28 → GPIO23**，重编译后 **LED4 每秒亮灭** → 编译/下载/调试全链路打通。
 - 第一批硬件到货。
 
+### 2026-12-04 · 管理核工程按官方原样重新移植
+- 撤销提交 `fd61986`（此前自写的 main.c / 驱动 / 文档收尾一并回退），本地与远端均回到 `4b0b7d4`。
+- 以官方例程 `Examples/Board_APM32F407_Mini/CAN/CAN_LoopBack` 为基线重新移植：`Config/*`、`main.c`、`apm32f4xx_int.c`、LOG 组件、链接脚本全部**逐字复制**，用 `diff` 校验一致。
+- 目录按 **board / drivers / components / app** 四层组织；文件名保持厂商原名，便于与 SDK 例程对照。
+- 唯一代码改动：`bsp/src/apm32f4xx_device_cfg.c` 的 `PLLB` 由 `8U` 改为 `25U`（对应本板 25MHz HSE）；`HSE_VALUE=25000000U` 放在 CMake 编译宏。
+- 链接补 `--specs=nosys.specs`（官方 Eclipse 工程同款），解决 newlib syscall 未定义。
+- 构建：**FLASH 15528 B (1.48%) / RAM 2136 B (1.63%)**。
+- 烧录 + 串口验证：复位前先开 COM15，捕获到 `[main] CAN1 polling test is PASSED` → 时钟、USART1、CAN1 内部回环全部正常。
+- 已知差异（不影响本次结论）：官方 BSP 的 LED2/LED3 = PE5/PE6、CAN1 = PA11/PA12，与本板（PB0/PB1、PB8/PB9）不同；回环模式不经过引脚。
+- 新增仓库级约定 [`AGENTS.md`](../AGENTS.md)：AI 在已有文件中新增/修改代码必须用 `ai-ds add/modify begin/end` 成对注释包裹；本次 `PLLB` 一行已按此标记。
+
+### 2026-12-04 · 目录改为六层架构（app/service/device/bsp/platform/component）
+- 参考三篇取共识：崔工《MCU项目软件分层设计规范》（六层）、掘金《一套可落地的 STM32 六层架构》（六层 + 目录/初始化顺序）、嵌入式ARM《软件框架设计好了…》（app/bsp/driver/libraries/protocol 五层）。
+- 撤销上一版 `board/drivers/components/app` 四层结构，按六层重排：`bsp/` ← 官方 `Config/*` + 中断向量；`device/` ← 本板 BSP；`service/log/` ← 官方 LOG；`app/` ← 官方 `main.c`。
+- `component/` 与 `platform/` 暂为文档占位：前者等第一个真实组件（环形缓冲/CRC）再建子目录；后者指外部 SDK（DAL/CMSIS/启动文件），不复制入库。两者 README 写明了边界与启用时机。
+- 官方文件继续逐字复制，`diff` 逐文件校验；唯一代码改动仍是 `PLLB`（`ai-ds` 标记块），另加构建宏 `HSE_VALUE=25000000U`。
+- 构建：**FLASH 15528 B (1.48%) / RAM 2136 B (1.63%)**；串口捕获 `[main] CAN1 polling test is PASSED`。
+- 有意保留的偏离：官方 `main.c` 仍直接调 `DAL_DeviceConfig()`，未改成 `bsp_board_init → device_init_all → service_init_all → app_init` 的编排形态；等自写 app 时再落地，避免改动官方文件。
+
+### 2026-12-04 · 统一 AI 改动标记与注释规则
+- 标记改为带装饰的块注释：C 系用 `/* =========== ai-ds add/modify begin/end =========== */`；CMake / Markdown / JSON 因语法限制，改用 `#` / `<!-- -->` / `//` 并保持同样的 `===========` 装饰。
+- 普通注释规则：单行代码/改动用行尾注释（`//` 或 `#`），多行/整块说明用块注释放在块前；只写"为什么/约束/来源"。
+- `AGENTS.md` 同步更新（规则表 + 四条注释约定）；`PLLB` 的原值说明改为行尾注释。
+- 纯注释改动，编译占用不变：FLASH 15528 B (1.48%) / RAM 2136 B (1.63%)。
+
+### 2026-12-04 · 补齐各级目录 README
+- 按"每一级目录一个 README"补齐 16 个：`app|bsp|service|device` 各层及其 `include/`、`src/`，外加 `service/log/`、`ld/`、`cmake/`、`.vscode/`。
+- 统一格式：该层职责 → 放什么 / 不放什么 → 依赖规则 → 当前内容；层与层之间只写边界，不重复上层说明。
+- `component/`、`platform/` 沿用原有 README；顶层 `README.md` 增加"每级目录都有 README"的指引。
+- 纯文档改动，不影响构建。
+
+### 2026-12-04 · 合并 mgr 双结构为单一代码树
+- 问题：`mgr/{app,board,can,comm,logger,ota,protocol}`（11-27 按任务划分建的占位目录）与 `firmware/` 六层并行，存在同名冲突（app/board/logger），且不在 CMake 收集范围内——以后写了代码也不会被编译。
+- 迁移：`app` → `firmware/app/`（README 增"规划"段）；`can` → `service/can/`；`comm` → `service/comm/`；`protocol` → `service/modbus/`；`logger` → `service/log/`（规划段）；`ota` → `service/ota/`。
+- `board/` 仅剩 3 行占位，内容与 `mgr/README.md` 的"平台选项"表重复，删除。
+- 当时 `mgr/` 只有 `README.md` + `firmware/`；`mgr/README.md` 增加"任务 → 代码位置"对应表。
+- 校验：全仓库内部链接有效；`firmware` 下所有目录 README 覆盖；构建 `ninja: no work to do`（无源码变化）。
+
+### 2026-12-04 · 取消 firmware 层级，mgr 直接作为工程根
+- 理由：`dsp/`、`ems/` 都是模块根直接放分层目录；`mgr/` 下只剩 `README.md + firmware/`，唯一子目录没有存在意义，且与兄弟模块不对称。
+- 移动：`firmware/{app,bsp,service,device,component,platform,ld,cmake,CMakeLists.txt,CMakePresets.json,.vscode}` 全部上提到 `mgr/` 同级。
+- `firmware/README.md` 内容并入 `mgr/README.md`（任务划分 + 六层结构 + 官方移植 + 构建验证），原文件删除。
+- 构建根改为 `mgr/`：`cmake --preset apm32-debug` 在 `mgr` 下执行，产物 `mgr/build/`。
+- 验证：**FLASH 15528 B (1.48%) / RAM 2136 B (1.63%)**；串口 `[main] CAN1 polling test is PASSED`。
+- 遗留：空的 `mgr/firmware` 目录被 VS Code 工作区句柄占用无法删除，关闭该窗口（改用 `mgr/` 打开）后 `rmdir` 即可。
+
+### 2026-12-05 · 新增从零移植教程；修复 CMake 缺括号
+- 新增 [`tutorial-mgr-port.md`](tutorial-mgr-port.md)：11 步完整流程（前置检查 → 建骨架 → 复制官方文件 → 只改 PLLB → 三份构建文件 → 编译 → 烧录 → 串口验证 → 10 条踩坑表 → 检查清单 → 下一步），并登记进 `docs/README.md` 架构文档索引。
+- 修复 `mgr/CMakeLists.txt` 的 `target_compile_definitions` 缺右括号：干净构建会直接 `Parse error`，之前被 CMake 配置缓存掩盖；`rm -rf build` 后重配、重编已通过。
+- 构建占用不变：**FLASH 15528 B (1.48%) / RAM 2136 B (1.63%)**。
+
+### 2026-12-05 · 去掉官方板 BSP，改为本板适配
+- 删除 `device/board_apm32f407_mini/`：它适配官方 Mini 板（LED 在 PE5/PE6、按键 PA0/PA1），与本板无关，复制它等于把别人的板子焊进工程。
+- 新增 `device/voltduo_board/`：本板 LED 驱动，接口 `voltduo_led_on/off/toggle/all_off`，引脚 PB0（红）/ PB1（蓝），低电平点亮。
+- `bsp/` 板级改动：`gpio_cfg` 实现 LED 引脚初始化；`device_cfg` 注释掉官方 `BOARD_LED_Config` 与 `board_apm32f407_mini.h`；`can_cfg` 引脚由 PA11/PA12 改为本板 PB9/PB8。
+- `app/src/main.c`：`BOARD_LED_On(LED2/LED3)` 换为 `voltduo_led_on(VOLTDUO_LED_RED/BLUE)`（`ai-ds` 标记）。
+- 构建：去掉 `BOARD_APM32F407_MINI` 宏，include 改指 `device/voltduo_board/include`。
+- 验证：**FLASH 15436 B (1.47%) / RAM 2128 B (1.62%)**；串口 `PASSED`；`GPIOB ODR = 0x00000001`（红灭蓝亮），证明本板 BSP 真正生效。
+- 文档：`mgr/README`、各层 README、移植教程同步删除官方 BSP 引用。
+
+### 2026-12-05 · BSP 只清官方参数，不写板级适配（CAN 留 TODO）
+- 按用户要求：具体适配代码由用户编写，AI 只负责清除官方板参数、保留已确认的板级事实。
+- `bsp/src/apm32f4xx_can_cfg.c`：删除官方 `LOOPBACK / Prescaler=56 / BS1=2TQ / BS2=3TQ`，`DAL_CAN1_Config()` 改为空函数 + TODO；保留 `DAL_CAN_MspInit` 的 PB9/PB8 引脚适配。
+- `app/src/main.c`：CAN 自检用 `#if 0` 暂时禁用（注释说明改回方法），避免 `hcan1` 未配置时进 HardFault。
+- 构建：**FLASH 7700 B (0.73%) / RAM 1664 B (1.27%)**；烧录后 PC 停在 `main` 的 `while(1)`，说明时钟/串口/LED 初始化正常；串口静默属预期。
+- `AGENTS.md` 新增第六节「lyf-git整理习惯-撤销重来」：撤销上一版提交、合成单提交、`--force-with-lease` 推送。
+
+### 2026-12-05 · app 恢复最小验证逻辑（串口心跳 + 闪灯）
+- `app/src/main.c` 重写为最小验证：banner → 循环发送 `lyf` + 红蓝交替（`LED_ToggleAlternate` 用相位控制，一亮一灭），不再跑 CAN 自检。
+- 输出走 `service/log` 的 `LOG_Print()`（内部 `fflush`），避免 newlib 全缓冲导致串口无输出。
+- `DAL_CAN1_Config()` 保持 TODO，CAN 暂不参与运行。
+- 验证：**FLASH 12960 B (1.24%) / RAM 2088 B (1.59%)**；串口 banner + 周期 `lyf`；`GPIOB ODR` 在 `0x00000002`（红亮）/`0x00000001`（蓝亮）间交替。
+- 文档：`mgr/README`、移植教程、`app/src/README` 同步。
+
+### 2026-12-05 · 管理核日志系统方案定稿
+- 综合两篇公众号文章（第一篇完整；第二篇为付费预览，正文与截图补全）及 SEGGER RTT、EasyLogger、Zephyr deferred logging 资料，定稿 [`design-log-system.md`](design-log-system.md)。
+- 核心设计：统一帧 `SYNC|LEN|TS|MOD|LVL|EVT|PARAMS|CRC8`；任务环 4 KB + ISR 环 1 KB（v1 双 SPSC，裸机零关中断）；文本/二进制双载荷；UART DMA / RTT / RAM crash / Flash 多后端；RTC + tick 复合时间戳；Flash 4 KB 扇区环 + 完成标记；noinit 崩溃保存；每模块采样与限速。
+- 主动取舍：`EVT` 由 2 B 降为 1 B（去掉模块重复）；主环丢新 + crash tail 覆盖写；v1 裸机不关中断，RTOS 多任务再加互斥。
+- 待定项（已于同日定稿，见下）：现场波特率、RTT 默认、SPI Flash 型号、队列容量、RTOS 互斥。
+
+### 2026-12-05 · 管理核心APM32-日志系统搭建
+- 方案确立：
+  - 定位：基础设施层；早初始化、失败不影响业务、内部错误不递归打日志。
+  - 统一帧：`SYNC|LEN|TS|MOD|LVL|EVT|PARAMS|CRC8`，最大 252 B；文本与二进制共用一套帧。
+  - 生产者：任务走文本（5–15 µs）；ISR 走二进制事件（2–5 µs），不格式化。
+  - 队列：任务环 4 KB + ISR 环 1 KB，双 SPSC；v1 裸机零关中断，RTOS 阶段用 mutex + 优先级继承。
+  - 后端：UART DMA（921600）/ RTT（Debug 开、Release 关，up 缓冲 2 KB）/ RAM crash / W25Q80 Flash / Memory 单测。
+  - 时间与存储：tick + 周期 `EVT_TIME`（RTC epoch）；W25Q80（丝印 `BYT 25Q80ESTIG 2512`，1 MB）前 64 KB 参数区、其余 960 KB 日志环（240 扇区）+ 完成标记。
+  - 崩溃保存：`.noinit` 保存寄存器、CFSR、SP 与最后 2 KB 日志。
+  - RAM 合计约 10 KB（任务环 4 + ISR 环 1 + crash tail 2 + DMA 1 + RTT 2）。
+  - 定稿文档：[`design-log-system.md`](design-log-system.md)。
+
+### 2026-12-05 · 板载 LED 驱动文件改名
+- `device/voltduo_board/{voltduo_board.h,.c}` → `{drv_led.h,.c}`：原文件名像"整板初始化"，实际只含 LED 亮/灭/翻转，名称与内容不符。
+- 未采用 `bsp_` 前缀：`bsp/` 是独立层（引脚/时钟/外设），LED 语义属于 `device/`；`drv_` 与目录对应。
+- 更新 `main.c` 的 include、各级 README 与移植教程；编译占用不变（FLASH 12960 B），烧录 skipped。
+
+### 2026-12-05 · 日志系统 v1 实施规划与 git 策略调整
+- 新增 [`logSystem_implyment.md`](logSystem_implyment.md)：v1 六步实施（SPSC 环 → 帧编解码 → 文本生产者 → 消费者/后端 → 集成兼容 → 验证），含接口契约、验收标准与常见坑；**代码由用户实现，AI 只出规划**。
+- 参数定稿：921600、RTT 2 KB（Debug 开/Release 关）、W25Q80（`BYT 25Q80ESTIG 2512`，64 KB 参数区 + 960 KB 日志区）、任务环 4 KB + ISR 环 1 KB、RTOS 用 mutex，RAM 约 10 KB。
+- Git 策略自本次起改用「叠加」：普通提交 + 普通推送，不改写历史；`AGENTS.md` 新增第七节，说明「撤销重来 / 叠加」的选择规则。
+
 ---
 
 ## 三、下一步（近 3 天）
