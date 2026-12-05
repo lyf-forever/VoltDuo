@@ -6,6 +6,7 @@
  * 只做器件语义：亮/灭/翻转。所有板级差异（端口、引脚、极性）由 gen_led_bind 传入
  */
 
+#include <stddef.h>
 #include "gen_led.h"
 
 /**
@@ -19,7 +20,7 @@
  */
 void gen_led_bind(gen_led_t *led, GPIO_TypeDef *port, uint16_t pin, uint8_t active_low)
 {
-    if (led == 0)
+    if (NULL == led)
     {
         return;
     }
@@ -39,7 +40,7 @@ void gen_led_write(gen_led_t *led, uint8_t on)
 {
     GPIO_PinState state;
 
-    if ((led == 0) || (led->port == 0) || (led->pin == 0U))
+    if ((NULL == led) || (NULL == led->port) || (0U == led->pin))
     {
         return;
     }
@@ -85,7 +86,7 @@ void gen_led_off(gen_led_t *led)
  */
 void gen_led_toggle(gen_led_t *led)
 {
-    if ((led == 0) || (led->port == 0) || (led->pin == 0U))
+    if ((NULL == led) || (NULL == led->port) || (0U == led->pin))
     {
         return;
     }
