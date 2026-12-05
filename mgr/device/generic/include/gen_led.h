@@ -14,7 +14,8 @@
 extern "C" {
 #endif
 
-#include "apm32f4xx_dal.h"
+#include <stdint.h>
+#include "apm32f4xx.h"
 
 /**
  * @brief LED 对象：保存"接在哪、什么极性"
