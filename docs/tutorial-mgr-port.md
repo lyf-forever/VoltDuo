@@ -103,7 +103,7 @@ done
    } board_led_id_t;
 
    void board_led_init(void);
-   void board_gen_led_set_alternate(uint8_t red_on);
+   void board_led_set_alternate(uint8_t red_on);
    ```
 
 3. **闪烁引擎** `component/blink/{include/blink.h,src/blink.c}`：纯逻辑，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED。
@@ -120,7 +120,7 @@ done
 2. `bsp/src/apm32f4xx_gpio_cfg.c` 的 `DAL_GPIO_Config()` 里开 GPIOB 时钟、配推挽输出、上电置高（熄灭）；
 3. `DAL_DeviceConfig()` 按顺序调用：时钟 → GPIO → USART1 → CAN1 → NVIC；LED 由 `DAL_GPIO_Config()` 初始化。
 
-`app/src/main.c` 用 `board_led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `board_gen_led_set_alternate(on)`。
+`app/src/main.c` 用 `board_led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `board_led_set_alternate(on)`。
 
 ## 4. 只改板级差异
 

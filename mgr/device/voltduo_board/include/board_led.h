@@ -20,12 +20,12 @@ typedef enum board_led_id_e
     BOARD_LED_COUNT
 } board_led_id_t;
 
-void board_led_init(void);
-void board_gen_led_on(board_led_id_t id);
-void board_gen_led_off(board_led_id_t id);
-void board_gen_led_toggle(board_led_id_t id);
-void board_led_all_off(void);
-void board_gen_led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
+void board_led_init(void);                          /* 绑定本板 LED 并全部熄灭 */
+void board_led_on(board_led_id_t id);               /* 点亮指定 LED */
+void board_led_off(board_led_id_t id);              /* 熄灭指定 LED */
+void board_led_toggle(board_led_id_t id);           /* 翻转指定 LED */
+void board_led_all_off(void);                       /* 全部熄灭 */
+void board_led_set_alternate(uint8_t red_on);       /* 红亮蓝灭 / 红灭蓝亮 */
 
 #ifdef __cplusplus
 }

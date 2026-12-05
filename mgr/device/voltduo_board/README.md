@@ -24,11 +24,11 @@ typedef enum board_led_id_e {
 } board_led_id_t;
 
 void board_led_init(void);
-void board_gen_led_on(board_led_id_t id);
-void board_gen_led_off(board_led_id_t id);
-void board_gen_led_toggle(board_led_id_t id);
+void board_led_on(board_led_id_t id);
+void board_led_off(board_led_id_t id);
+void board_led_toggle(board_led_id_t id);
 void board_led_all_off(void);
-void board_gen_led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
+void board_led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
 ```
 
 ## 依赖与前提

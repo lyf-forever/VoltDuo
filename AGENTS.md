@@ -105,7 +105,9 @@ typedef enum log_level_e {
 1. 只约束我们自己的代码；厂商 SDK 的 `GPIO_InitTypeDef`、`UART_HandleTypeDef` 等保持原样，不改；
 2. 匿名 struct/enum 也要补标签，不要只写 `typedef struct { ... } foo_t;`；
 3. 指针、函数指针的 typedef 同样以 `_t` 结尾，不额外加 `_p`；
-4. 函数名、变量名、宏不受此规则影响。
+4. 板级绑定 API 统一为 `board_<器件>_<动作>`（`init` / `on` / `off` / `toggle` / `set_*`），例如 `board_led_on()`；
+5. 通用器件驱动 API 统一为 `gen_<器件>_<动作>`，例如 `gen_led_on()`；两层前缀不得混用；
+6. 函数名、变量名、宏其余部分不受此规则影响。
 
 ## 九、函数注释规范（用户约定）
 
