@@ -98,9 +98,9 @@
 
 ### 2026-12-05 · 去掉官方板 BSP，改为本板适配
 - 删除 `device/board_apm32f407_mini/`：它适配官方 Mini 板（LED 在 PE5/PE6、按键 PA0/PA1），与本板无关，复制它等于把别人的板子焊进工程。
-- 新增 `device/voltduo_board/`：本板 LED 驱动，接口 `voltduo_led_on/off/toggle/all_off`，引脚 PB0（红）/ PB1（蓝），低电平点亮。
+- 新增 `device/voltduo_board/`：本板 LED 驱动，接口 `voltduo_gen_led_on/off/toggle/all_off`，引脚 PB0（红）/ PB1（蓝），低电平点亮。
 - `bsp/` 板级改动：`gpio_cfg` 实现 LED 引脚初始化；`device_cfg` 注释掉官方 `BOARD_LED_Config` 与 `board_apm32f407_mini.h`；`can_cfg` 引脚由 PA11/PA12 改为本板 PB9/PB8。
-- `app/src/main.c`：`BOARD_LED_On(LED2/LED3)` 换为 `voltduo_led_on(VOLTDUO_LED_RED/BLUE)`（`ai-ds` 标记）。
+- `app/src/main.c`：`BOARD_gen_led_on(LED2/LED3)` 换为 `voltduo_gen_led_on(VOLTDUO_LED_RED/BLUE)`（`ai-ds` 标记）。
 - 构建：去掉 `BOARD_APM32F407_MINI` 宏，include 改指 `device/voltduo_board/include`。
 - 验证：**FLASH 15436 B (1.47%) / RAM 2128 B (1.62%)**；串口 `PASSED`；`GPIOB ODR = 0x00000001`（红灭蓝亮），证明本板 BSP 真正生效。
 - 文档：`mgr/README`、各层 README、移植教程同步删除官方 BSP 引用。
@@ -113,7 +113,7 @@
 - `AGENTS.md` 新增第六节「lyf-git整理习惯-撤销重来」：撤销上一版提交、合成单提交、`--force-with-lease` 推送。
 
 ### 2026-12-05 · app 恢复最小验证逻辑（串口心跳 + 闪灯）
-- `app/src/main.c` 重写为最小验证：banner → 循环发送 `lyf` + 红蓝交替（`LED_ToggleAlternate` 用相位控制，一亮一灭），不再跑 CAN 自检。
+- `app/src/main.c` 重写为最小验证：banner → 循环发送 `lyf` + 红蓝交替（`gen_led_toggleAlternate` 用相位控制，一亮一灭），不再跑 CAN 自检。
 - 输出走 `service/log` 的 `LOG_Print()`（内部 `fflush`），避免 newlib 全缓冲导致串口无输出。
 - `DAL_CAN1_Config()` 保持 TODO，CAN 暂不参与运行。
 - 验证：**FLASH 12960 B (1.24%) / RAM 2088 B (1.59%)**；串口 banner + 周期 `lyf`；`GPIOB ODR` 在 `0x00000002`（红亮）/`0x00000001`（蓝亮）间交替。
@@ -150,8 +150,8 @@
 ---
 
 ### 2026-12-06 · 拆分通用 LED 驱动 / 本板绑定 / 闪烁引擎
-- `device/generic/led`：参数化 `led_t`（port/pin/active_low），提供 `led_bind/on/off/toggle/write`，不绑定具体板。
-- `device/voltduo_board/board_led`：把 PB0/PB1、低电平点亮绑定到 `led_t`，对外 `board_led_*`。
+- `device/generic/led`：参数化 `gen_led_t`（port/pin/active_low），提供 `gen_led_bind/on/off/toggle/write`，不绑定具体板。
+- `device/voltduo_board/board_led`：把 PB0/PB1、低电平点亮绑定到 `gen_led_t`，对外 `board_led_*`。
 - `component/blink`：纯逻辑闪烁引擎，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED，可在 PC 单测。
 - 删除 `drv_led.h/.c` 与空的 `device/common` 占位；`main.c` 改为 `board_led_init()` + `blink_init(..., 500ms, ...)`，心跳与 LED 均用 `DAL_GetTick()` 定时。
 - 验证：**FLASH 13320 B (1.27%) / RAM 2120 B (1.62%)**；串口 banner + 周期 `lyf`；`GPIOB ODR` 在 `0x2`/`0x1` 间切换。

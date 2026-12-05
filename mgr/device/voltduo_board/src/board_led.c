@@ -7,12 +7,12 @@
  */
 
 #include "board_led.h"
-#include "led.h"
+#include "gen_led.h"
 #include "apm32f4xx_gpio_cfg.h"
 
-static led_t s_led[BOARD_LED_COUNT];
+static gen_led_t s_led[BOARD_LED_COUNT];
 
-static led_t *board_led_get(board_led_id_t id)
+static gen_led_t *board_led_get(board_led_id_t id)
 {
     if ((unsigned)id >= (unsigned)BOARD_LED_COUNT)
     {
@@ -24,24 +24,24 @@ static led_t *board_led_get(board_led_id_t id)
 void board_led_init(void)
 {
     /* 引脚时钟与推挽输出模式已由 bsp 的 DAL_GPIO_Config() 配置 */
-    led_bind(&s_led[BOARD_LED_RED],  BOARD_LED_GPIO_PORT, BOARD_LED_RED_PIN,  1U);
-    led_bind(&s_led[BOARD_LED_BLUE], BOARD_LED_GPIO_PORT, BOARD_LED_BLUE_PIN, 1U);
+    gen_led_bind(&s_led[BOARD_LED_RED],  BOARD_LED_GPIO_PORT, BOARD_LED_RED_PIN,  1U);
+    gen_led_bind(&s_led[BOARD_LED_BLUE], BOARD_LED_GPIO_PORT, BOARD_LED_BLUE_PIN, 1U);
     board_led_all_off();
 }
 
-void board_led_on(board_led_id_t id)
+void board_gen_led_on(board_led_id_t id)
 {
-    led_on(board_led_get(id));
+    gen_led_on(board_led_get(id));
 }
 
-void board_led_off(board_led_id_t id)
+void board_gen_led_off(board_led_id_t id)
 {
-    led_off(board_led_get(id));
+    gen_led_off(board_led_get(id));
 }
 
-void board_led_toggle(board_led_id_t id)
+void board_gen_led_toggle(board_led_id_t id)
 {
-    led_toggle(board_led_get(id));
+    gen_led_toggle(board_led_get(id));
 }
 
 void board_led_all_off(void)
@@ -50,13 +50,13 @@ void board_led_all_off(void)
 
     for (i = 0U; i < (uint32_t)BOARD_LED_COUNT; i++)
     {
-        led_off(&s_led[i]);
+        gen_led_off(&s_led[i]);
     }
 }
 
-void board_led_set_alternate(uint8_t red_on)
+void board_gen_led_set_alternate(uint8_t red_on)
 {
-    led_write(&s_led[BOARD_LED_RED], red_on);
-    led_write(&s_led[BOARD_LED_BLUE], (uint8_t)!red_on);
+    gen_led_write(&s_led[BOARD_LED_RED], red_on);
+    gen_led_write(&s_led[BOARD_LED_BLUE], (uint8_t)!red_on);
 }
 /* =========== ai-ds add end =========== */

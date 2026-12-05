@@ -84,6 +84,8 @@ build/
 .sconsign.dblite
 
 # ─── 编辑器与系统 ───
+# clangd / 工具缓存
+.cache/
 .vscode/
 .idea/
 Thumbs.db

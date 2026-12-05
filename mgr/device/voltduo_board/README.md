@@ -2,7 +2,7 @@
 # device/voltduo_board —— 本板器件绑定
 
 只描述"VoltDuo 这块板子上，器件接在哪个引脚、什么极性"；亮灭逻辑在
-`device/generic/led`，闪烁策略在 `component/blink`。
+`device/generic/gen_led`，闪烁策略在 `component/blink`。
 
 ## 器件与引脚
 
@@ -24,11 +24,11 @@ typedef enum board_led_id_e {
 } board_led_id_t;
 
 void board_led_init(void);
-void board_led_on(board_led_id_t id);
-void board_led_off(board_led_id_t id);
-void board_led_toggle(board_led_id_t id);
+void board_gen_led_on(board_led_id_t id);
+void board_gen_led_off(board_led_id_t id);
+void board_gen_led_toggle(board_led_id_t id);
 void board_led_all_off(void);
-void board_led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
+void board_gen_led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
 ```
 
 ## 依赖与前提

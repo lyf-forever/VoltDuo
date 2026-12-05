@@ -83,19 +83,19 @@ done
 1. **通用驱动** `device/generic/{include/led.h,src/led.c}`：参数化端口、引脚、极性。
 
    ```c
-   typedef struct led_s {
+   typedef struct gen_led_s {
        GPIO_TypeDef *port;
        uint16_t      pin;
        uint8_t       active_low;
-   } led_t;
+   } gen_led_t;
 
-   void led_bind(led_t *led, GPIO_TypeDef *port, uint16_t pin, uint8_t active_low);
-   void led_on(led_t *led);
-   void led_off(led_t *led);
-   void led_toggle(led_t *led);
+   void gen_led_bind(gen_led_t *led, GPIO_TypeDef *port, uint16_t pin, uint8_t active_low);
+   void gen_led_on(gen_led_t *led);
+   void gen_led_off(gen_led_t *led);
+   void gen_led_toggle(gen_led_t *led);
    ```
 
-2. **本板绑定** `device/voltduo_board/{include/board_led.h,src/board_led.c}`：把 PB0/PB1、低电平点亮绑定到 `led_t`。
+2. **本板绑定** `device/voltduo_board/{include/board_led.h,src/board_led.c}`：把 PB0/PB1、低电平点亮绑定到 `gen_led_t`。
 
    ```c
    typedef enum board_led_id_e {
@@ -103,7 +103,7 @@ done
    } board_led_id_t;
 
    void board_led_init(void);
-   void board_led_set_alternate(uint8_t red_on);
+   void board_gen_led_set_alternate(uint8_t red_on);
    ```
 
 3. **闪烁引擎** `component/blink/{include/blink.h,src/blink.c}`：纯逻辑，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED。
@@ -120,7 +120,7 @@ done
 2. `bsp/src/apm32f4xx_gpio_cfg.c` 的 `DAL_GPIO_Config()` 里开 GPIOB 时钟、配推挽输出、上电置高（熄灭）；
 3. `DAL_DeviceConfig()` 按顺序调用：时钟 → GPIO → USART1 → CAN1 → NVIC；LED 由 `DAL_GPIO_Config()` 初始化。
 
-`app/src/main.c` 用 `board_led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `board_led_set_alternate(on)`。
+`app/src/main.c` 用 `board_led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `board_gen_led_set_alternate(on)`。
 
 ## 4. 只改板级差异
 

@@ -106,4 +106,40 @@ typedef enum log_level_e {
 2. 匿名 struct/enum 也要补标签，不要只写 `typedef struct { ... } foo_t;`；
 3. 指针、函数指针的 typedef 同样以 `_t` 结尾，不额外加 `_p`；
 4. 函数名、变量名、宏不受此规则影响。
+
+## 九、函数注释规范（用户约定）
+
+### 9.1 函数声明（头文件）
+
+函数原型末尾**同一行**加简短说明：
+
+```c
+void gen_led_bind(gen_led_t *led, GPIO_TypeDef *port, uint16_t pin, uint8_t active_low);  /* LED 绑定 */
+void gen_led_on(gen_led_t *led);   /* LED 亮 */
+```
+
+### 9.2 函数定义（源文件）
+
+函数名上一行起写块注释，包含作用、参数、返回值、注意点：
+
+```c
+/**
+ * @brief  点亮 LED。
+ * @param  led [in,out] LED 对象，须已绑定。
+ * @return 无
+ * @note   等价于 gen_led_write(led, 1)。
+ */
+void gen_led_on(gen_led_t *led)
+{
+    ...
+}
+```
+
+规则：
+
+1. 声明必须有行尾短注释；定义必须有块注释，两者都要写；
+2. 参数写清方向 `[in]` / `[out]` / `[in,out]`，以及类型/取值含义；
+3. `void` 返回值写 `@return 无`；
+4. 前置条件、边界行为、副作用写在 `@note`；
+5. 厂商文件保持原样，不改注释风格。
 <!-- =========== ai-ds add end =========== -->

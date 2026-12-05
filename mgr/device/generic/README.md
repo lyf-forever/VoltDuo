@@ -21,5 +21,5 @@
 
 ## 当前内容
 
-- `include/led.h`、`src/led.c`：单路 LED 驱动（`led_t` + `led_bind/on/off/toggle/write`）。
+- `include/gen_led.h`、`src/gen_led.c`：单路 LED 驱动（`gen_led_t` + `gen_led_bind/on/off/toggle/write`）。
 <!-- =========== ai-ds add end =========== -->
