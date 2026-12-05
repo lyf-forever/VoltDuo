@@ -102,7 +102,7 @@ void DAL_CAN_MspDeInit(CAN_HandleTypeDef *hcan)
  * @brief   CAN1 板级配置（待实现）
  *
  * @note    引脚已在 DAL_CAN_MspInit 中配置为 PB9/PB8；
- *          工作模式、时序与滤波器待按本板填写。
+ *          工作模式、时序与滤波器待按本板填写
  */
 void DAL_CAN1_Config(void)
 {

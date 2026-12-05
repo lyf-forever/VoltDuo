@@ -3,7 +3,7 @@
  * @file    board_led.c
  * @brief   VoltDuo 本板 LED 绑定
  *
- * 只负责"哪块板的哪个灯接在哪个引脚"，亮灭逻辑在 device/generic/led。
+ * 只负责"哪块板的哪个灯接在哪个引脚"，亮灭逻辑在 device/generic/gen_led
  */
 
 #include "board_led.h"

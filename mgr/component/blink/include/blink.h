@@ -3,8 +3,8 @@
  * @file    blink.h
  * @brief   通用闪烁引擎（纯逻辑，不依赖硬件）
  *
- * 周期性地把状态在 0/1 之间翻转，通过 write 回调交给调用者。
- * 不 include 任何芯片头文件，可在 PC 上单测。
+ * 周期性地把状态在 0/1 之间翻转，通过 write 回调交给调用者
+ * 不 include 任何芯片头文件，可在 PC 上单测
  */
 
 #ifndef COMPONENT_BLINK_H

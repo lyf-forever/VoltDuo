@@ -124,10 +124,10 @@ void gen_led_on(gen_led_t *led);   /* LED 亮 */
 
 ```c
 /**
- * @brief  点亮 LED。
- * @param  led [in,out] LED 对象，须已绑定。
+ * @brief  点亮 LED
+ * @param  led [in,out] LED 对象，须已绑定
  * @return 无
- * @note   等价于 gen_led_write(led, 1)。
+ * @note   等价于 gen_led_write(led, 1)
  */
 void gen_led_on(gen_led_t *led)
 {
@@ -141,5 +141,6 @@ void gen_led_on(gen_led_t *led)
 2. 参数写清方向 `[in]` / `[out]` / `[in,out]`，以及类型/取值含义；
 3. `void` 返回值写 `@return 无`；
 4. 前置条件、边界行为、副作用写在 `@note`；
-5. 厂商文件保持原样，不改注释风格。
+5. **注释每行末尾不加中文句号 `。`**：`@brief` / `@param` / `@return` / `@note` 各行、声明行尾短注释都适用；英文注释按英文习惯；
+6. 厂商文件保持原样，不改注释风格。
 <!-- =========== ai-ds add end =========== -->

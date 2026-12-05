@@ -44,7 +44,7 @@
 /**
  * @brief   本板 GPIO 初始化
  *
- * @note    配置本板 LED 引脚（PB0 红 / PB1 蓝），上电默认熄灭。
+ * @note    配置本板 LED 引脚（PB0 红 / PB1 蓝），上电默认熄灭
  */
 void DAL_GPIO_Config(void)
 {
