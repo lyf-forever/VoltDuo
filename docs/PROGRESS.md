@@ -190,6 +190,12 @@
 - `system.h`：`void` 补齐空格，与 `int8_t` 的函数名对齐，行尾注释同列。
 - `AGENTS.md` 新增 9.3：声明对齐要求与示例，明确只用空格、不用 Tab。
 
+### 2026-12-07 · 变量定义必须写用途注释
+- `module.c`：`s_slots` / `s_count`、槽位结构体成员、各局部变量补用途注释，并保持类型/变量名/注释列对齐。
+- `main.c`：`banner` / `s_blink` / `last_beat` / `now`；`gen_led.c`：`state`；`led.c`：`s_led` / `gpio_init` / `i`。
+- `AGENTS.md` 新增第十二节：所有变量定义必须在声明行尾说明用途。
+- 验证：编译通过，**FLASH 14056 B / RAM 2248 B** 不变。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |

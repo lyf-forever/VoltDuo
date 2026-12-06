@@ -10,7 +10,7 @@
 #include "gen_led.h"
 #include <stddef.h>
 
-static gen_led_t s_led[LED_COUNT];
+static gen_led_t s_led[LED_COUNT];   /* 本板 LED 对象表，按 led_id_t 索引 */
 
 /**
  * @brief  按 ID 取 LED 对象
@@ -33,7 +33,7 @@ static gen_led_t *led_periphParam_get(led_id_t id)
  */
 static void led_gpio_init(void)
 {
-    GPIO_InitTypeDef gpio_init = {0};
+    GPIO_InitTypeDef gpio_init = {0};   /* LED 引脚初始化参数 */
 
     LED_GPIO_CLK_ENABLE();
 
@@ -97,7 +97,7 @@ void led_toggle(led_id_t id)
  */
 void led_all_off(void)
 {
-    uint32_t i;
+    uint32_t i;   /* LED 遍历下标 */
 
     for (i = 0U; i < (uint32_t)LED_COUNT; i++)
     {

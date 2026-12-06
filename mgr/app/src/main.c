@@ -20,11 +20,11 @@
 static void DelayLoop(volatile uint32_t count);
 static void App_LedWrite(uint8_t on);
 
-static blink_t s_blink;
+static blink_t s_blink;   /* 心跳闪烁状态机 */
 
 int main(void)
 {
-    static const char banner[] =
+    static const char banner[] =   /* 启动横幅，const 数据留在 Flash */
         "\r\n"
         "================================\r\n"
         " VoltDuo mgr minimal template\r\n"
@@ -32,7 +32,7 @@ int main(void)
         " UART1 = PA9/PA10 @115200\r\n"
         " LED   = PB0(red) / PB1(blue), active-low\r\n"
         "================================\r\n";
-    uint32_t last_beat;
+    uint32_t last_beat;   /* 上次心跳输出的时间戳 */
 
     /* 注册并初始化所有模块：bsp_board（BOARD）→ led（DEVICE） */
     if (0 != system_init())
@@ -48,7 +48,7 @@ int main(void)
 
     for (;;)
     {
-        uint32_t now = DAL_GetTick();
+        uint32_t now = DAL_GetTick();   /* 当前毫秒时间戳 */
 
         blink_tick(&s_blink, now);
 

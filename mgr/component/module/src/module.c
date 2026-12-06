@@ -11,14 +11,14 @@
 
 #include "module.h"
 
-typedef struct
+typedef struct system_module_slot_s
 {
-    const system_module_t *module;
-    system_module_state_t  state;
+    const system_module_t  *module;    /* 模块描述符，生命周期覆盖整个运行期 */
+    system_module_state_t   state;     /* 当前注册/初始化状态 */
 } system_module_slot_t;
 
-static system_module_slot_t s_slots[SYSTEM_MODULE_MAX];
-static uint32_t s_count;
+static system_module_slot_t s_slots[SYSTEM_MODULE_MAX];   /* 已注册模块槽位，按 level/order 排序 */
+static uint32_t             s_count;                      /* 已注册模块数量 */
 
 /**
  * @brief  判断 a 是否应排在 b 之前
@@ -44,7 +44,7 @@ static uint8_t module_before(const system_module_t *a, const system_module_t *b)
  */
 static void system_module_rollback(uint32_t failed_index)
 {
-    uint32_t i = failed_index;
+    uint32_t i = failed_index;   /* 从失败槽位的前一个位置开始回滚 */
 
     while (i > 0U)
     {
@@ -68,7 +68,7 @@ static void system_module_rollback(uint32_t failed_index)
  */
 int8_t system_module_register(const system_module_t *module)
 {
-    uint32_t i, pos;
+    uint32_t i, pos;   /* i = 遍历下标，pos = 插入位置 */
 
     if ((NULL == module) || (NULL == module->name) || (s_count >= SYSTEM_MODULE_MAX))
     {
@@ -107,11 +107,11 @@ int8_t system_module_register(const system_module_t *module)
  */
 int8_t system_module_all_init(void)
 {
-    uint32_t i;
+    uint32_t i;   /* 槽位遍历下标 */
 
     for (i = 0U; i < s_count; i++)
     {
-        int8_t ret = 0;
+        int8_t ret = 0;   /* 当前模块 init 的返回值 */
 
         if (SYSTEM_MODULE_STATE_REGISTERED != s_slots[i].state)
         {
@@ -143,7 +143,7 @@ int8_t system_module_all_init(void)
  */
 void system_module_all_deinit(void)
 {
-    uint32_t i = s_count;
+    uint32_t i = s_count;   /* 从最后一个槽位开始往前遍历 */
 
     while (i > 0U)
     {
@@ -166,7 +166,7 @@ void system_module_all_deinit(void)
  */
 system_module_state_t system_module_state_get(const char *name)
 {
-    uint32_t i;
+    uint32_t i;   /* 槽位遍历下标 */
 
     if (NULL == name)
     {

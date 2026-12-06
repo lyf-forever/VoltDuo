@@ -38,7 +38,7 @@ void gen_led_bind(gen_led_t *led, GPIO_TypeDef *port, uint16_t pin, uint8_t acti
  */
 void gen_led_write(gen_led_t *led, uint8_t on)
 {
-    GPIO_PinState state;
+    GPIO_PinState state;   /* 按极性换算后的实际引脚电平 */
 
     if ((NULL == led) || (NULL == led->port) || (0U == led->pin))
     {
