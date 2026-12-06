@@ -41,18 +41,18 @@ typedef void (*system_module_deinit_fn_t)(void);
 
 typedef struct system_module_s
 {
-    const char           *name;      /* 唯一名字，用于查重与查询 */
-    system_module_level_t level;     /* 初始化阶段 */
-    uint16_t              order;     /* 同阶段内顺序，越小越先 */
-    system_module_init_fn_t   init;  /* 初始化回调，可为 NULL */
-    system_module_deinit_fn_t deinit;/* 反初始化回调，可为 NULL */
+    const char                    *name;        /* 唯一名字，用于查重与查询 */
+    system_module_level_t          level;       /* 初始化阶段 */
+    uint16_t                       order;       /* 同阶段内顺序，越小越先 */
+    system_module_init_fn_t        init;        /* 初始化回调，可为 NULL */
+    system_module_deinit_fn_t      deinit;      /* 反初始化回调，可为 NULL */
 } system_module_t;
 
-int8_t system_module_register(const system_module_t *module);    /* 注册模块，按 level/order 排序 */
-int8_t system_module_all_init(void);                             /* 按序初始化，失败回滚 */
-void system_module_all_deinit(void);                             /* 逆序反初始化 */
-system_module_state_t system_module_state_get(const char *name); /* 查询模块状态 */
-uint32_t system_module_count(void);                              /* 已注册模块数量 */
+int8_t system_module_register(const system_module_t *module);        /* 注册模块，按 level/order 排序 */
+int8_t system_module_all_init(void);                                 /* 按序初始化，失败回滚 */
+void   system_module_all_deinit(void);                               /* 逆序反初始化 */
+system_module_state_t system_module_state_get(const char *name);     /* 查询模块状态 */
+uint32_t system_module_count(void);                                  /* 已注册模块数量 */
 
 #ifdef __cplusplus
 }

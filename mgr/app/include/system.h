@@ -26,7 +26,7 @@ extern "C" {
 #endif
 
 int8_t system_init(void);    /* 注册全部模块并按序初始化 */
-void system_deinit(void);  /* 逆序反初始化全部模块 */
+void   system_deinit(void);  /* 逆序反初始化全部模块 */
 
 #ifdef __cplusplus
 }

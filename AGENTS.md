@@ -147,6 +147,33 @@ void gen_led_on(gen_led_t *led)
 5. **注释每行末尾不加中文句号 `。`**：`@brief` / `@param` / `@return` / `@note` 各行、声明行尾短注释都适用；英文注释按英文习惯；
 6. 厂商文件保持原样，不改注释风格。
 
+### 9.3 声明对齐
+
+结构体成员、连续函数声明必须对齐：类型列、声明符列、行尾注释列分别对齐，**只用空格，不用 Tab**：
+
+```c
+typedef struct system_module_s
+{
+    const char                    *name;        /* 唯一名字，用于查重与查询 */
+    system_module_level_t          level;       /* 初始化阶段 */
+    uint16_t                       order;       /* 同阶段内顺序，越小越先 */
+    system_module_init_fn_t        init;        /* 初始化回调，可为 NULL */
+    system_module_deinit_fn_t      deinit;      /* 反初始化回调，可为 NULL */
+} system_module_t;
+
+int8_t system_module_register(const system_module_t *module);        /* 注册模块，按 level/order 排序 */
+int8_t system_module_all_init(void);                                 /* 按序初始化，失败回滚 */
+void   system_module_all_deinit(void);                               /* 逆序反初始化 */
+system_module_state_t system_module_state_get(const char *name);     /* 查询模块状态 */
+uint32_t system_module_count(void);                                  /* 已注册模块数量 */
+```
+
+规则：
+
+1. 同一 `struct` / `union` 内成员的类型列、声明符列、注释列各自对齐；
+2. 连续函数声明的返回类型列、函数名列、行尾注释列对齐；返回类型长度差异过大时，至少保证行尾注释对齐；
+3. 新增/删除成员后重新对齐整块，不留下半对齐的列。
+
 ## 十、比较写法（Yoda 条件）
 
 `==` / `!=` 比较时，**常量或字面量放左边，被比较的对象放右边**：
