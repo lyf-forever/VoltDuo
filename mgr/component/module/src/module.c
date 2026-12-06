@@ -68,18 +68,9 @@ static void system_module_rollback(uint32_t failed_index)
  */
 int8_t system_module_register(const system_module_t *module)
 {
-    uint32_t i;
-    uint32_t pos;
+    uint32_t i, pos;
 
-    if (NULL == module)
-    {
-        return -1;
-    }
-    if (NULL == module->name)
-    {
-        return -1;
-    }
-    if (s_count >= SYSTEM_MODULE_MAX)
+    if ((NULL == module) || (NULL == module->name) || (s_count >= SYSTEM_MODULE_MAX))
     {
         return -1;
     }
