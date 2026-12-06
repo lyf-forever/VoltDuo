@@ -25,19 +25,19 @@ typedef enum system_module_level_e
     SYSTEM_MODULE_LEVEL_DEVICE,      /* 板载器件 */
     SYSTEM_MODULE_LEVEL_SERVICE,     /* 日志、协议、存储 */
     SYSTEM_MODULE_LEVEL_APP,         /* 业务 */
-    SYSTEM_MODULE_LEVEL_COUNT
+    SYSTEM_MODULE_LEVEL_COUNT        /* 阶段数量，仅用于边界检查 */
 } system_module_level_t;
 
 typedef enum system_module_state_e
 {
-    SYSTEM_MODULE_STATE_UNREGISTERED = 0,
-    SYSTEM_MODULE_STATE_REGISTERED,
-    SYSTEM_MODULE_STATE_INITIALIZED,
-    SYSTEM_MODULE_STATE_FAILED
+    SYSTEM_MODULE_STATE_UNREGISTERED = 0,   /* 未注册 */
+    SYSTEM_MODULE_STATE_REGISTERED,         /* 已注册，等待初始化 */
+    SYSTEM_MODULE_STATE_INITIALIZED,        /* 初始化完成 */
+    SYSTEM_MODULE_STATE_FAILED              /* 初始化失败 */
 } system_module_state_t;
 
-typedef int8_t (*system_module_init_fn_t)(void);
-typedef void (*system_module_deinit_fn_t)(void);
+typedef int8_t (*system_module_init_fn_t)(void);     /* 模块初始化回调：0 成功，-1 失败 */
+typedef void   (*system_module_deinit_fn_t)(void);   /* 模块反初始化回调 */
 
 typedef struct system_module_s
 {

@@ -196,6 +196,11 @@
 - `AGENTS.md` 新增第十二节：所有变量定义必须在声明行尾说明用途。
 - 验证：编译通过，**FLASH 14056 B / RAM 2248 B** 不变。
 
+### 2026-12-07 · module.h 注释补全
+- `system_module_level_t` / `system_module_state_t` 每个枚举成员补用途注释，`LEVEL_COUNT` 也说明用途。
+- 两个函数指针 typedef 补注释和对齐：`system_module_init_fn_t` 标明 0 成功 / -1 失败。
+- `AGENTS.md` 第十二节补充：枚举成员、函数指针 typedef 同样要写用途注释。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |
