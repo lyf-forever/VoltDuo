@@ -16,6 +16,11 @@ extern "C" {
 
 #include <stdint.h>
 
+/**
+ * @brief 闪烁状态机对象
+ *
+ * 保存半周期、上次翻转时间、当前输出状态和写回调
+ */
 typedef struct blink_s
 {
     uint32_t half_ms;               /* 半周期：亮/灭各持续多久 */

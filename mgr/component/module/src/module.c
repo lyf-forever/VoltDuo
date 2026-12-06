@@ -11,6 +11,11 @@
 
 #include "module.h"
 
+/**
+ * @brief 注册表槽位
+ *
+ * 保存模块描述符指针及其当前状态，槽位本身由注册表静态持有
+ */
 typedef struct system_module_slot_s
 {
     const system_module_t  *module;    /* 模块描述符，生命周期覆盖整个运行期 */

@@ -24,11 +24,16 @@ extern "C" {
 #define LED_ALL_GPIO_PORT   LED_RED_GPIO_PORT
 #define LED_GPIO_CLK_ENABLE()   __DAL_RCM_GPIOB_CLK_ENABLE()
 
+/**
+ * @brief 本板 LED 编号
+ *
+ * 与 s_led[] 下标一一对应；LED_COUNT 仅用于边界检查
+ */
 typedef enum led_id_e
 {
-    LED_RED = 0,
-    LED_BLUE,
-    LED_COUNT
+    LED_RED = 0,   /* 红灯 D2，PB0 */
+    LED_BLUE,      /* 蓝灯 D3，PB1 */
+    LED_COUNT      /* LED 数量，仅用于边界检查 */
 } led_id_t;
 
 void led_init(void);                       /* 配置并绑定本板 LED，全部熄灭 */

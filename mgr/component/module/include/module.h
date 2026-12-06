@@ -19,6 +19,11 @@ extern "C" {
 
 #define SYSTEM_MODULE_MAX   16U   /* 注册表容量，按需调整 */
 
+/**
+ * @brief 模块初始化阶段
+ *
+ * 固定顺序 BOARD → DEVICE → SERVICE → APP；注册表先按阶段排序
+ */
 typedef enum system_module_level_e
 {
     SYSTEM_MODULE_LEVEL_BOARD = 0,   /* 时钟、引脚、控制台 */
@@ -28,6 +33,11 @@ typedef enum system_module_level_e
     SYSTEM_MODULE_LEVEL_COUNT        /* 阶段数量，仅用于边界检查 */
 } system_module_level_t;
 
+/**
+ * @brief 模块在注册表中的生命周期状态
+ *
+ * 注册成功后为 REGISTERED，init 成功后为 INITIALIZED，失败为 FAILED
+ */
 typedef enum system_module_state_e
 {
     SYSTEM_MODULE_STATE_UNREGISTERED = 0,   /* 未注册 */
@@ -39,6 +49,11 @@ typedef enum system_module_state_e
 typedef int8_t (*system_module_init_fn_t)(void);     /* 模块初始化回调：0 成功，-1 失败 */
 typedef void   (*system_module_deinit_fn_t)(void);   /* 模块反初始化回调 */
 
+/**
+ * @brief 模块描述符
+ *
+ * 每个模块导出一个 const 实例，包含名字、阶段、同阶段顺序和 init/deinit 回调
+ */
 typedef struct system_module_s
 {
     const char                    *name;        /* 唯一名字，用于查重与查询 */

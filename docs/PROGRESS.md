@@ -201,6 +201,13 @@
 - 两个函数指针 typedef 补注释和对齐：`system_module_init_fn_t` 标明 0 成功 / -1 失败。
 - `AGENTS.md` 第十二节补充：枚举成员、函数指针 typedef 同样要写用途注释。
 
+### 2026-12-07 · 枚举/结构体定义补类型说明
+- `module.h`：`system_module_level_t` / `system_module_state_t` / `system_module_t` 定义前补块注释，说明类型代表什么。
+- `module.c`：`system_module_slot_t` 补块注释。
+- `blink.h`：`blink_t` 补块注释；`led.h`：`led_id_t` 补块注释并给三个枚举成员加说明。
+- `AGENTS.md` 第十二节更名为“变量与类型注释”，新增：每个 enum/struct/union 定义前必须说明类型作用。
+- 验证：编译通过，**FLASH 14056 B / RAM 2248 B** 不变。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |
