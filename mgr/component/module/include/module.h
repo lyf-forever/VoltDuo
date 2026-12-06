@@ -20,9 +20,9 @@ extern "C" {
 #define SYSTEM_MODULE_MAX   16U   /* 注册表容量，按需调整 */
 
 /**
- * @brief 模块初始化阶段
+ * @brief 模块类型（层级）
  *
- * 固定顺序 BOARD → DEVICE → SERVICE → APP；注册表先按阶段排序
+ * BOARD → DEVICE → SERVICE → APP 表示模块所属层；注册表先按类型排序，再按 order 排序
  */
 typedef enum system_module_level_e
 {
@@ -30,7 +30,7 @@ typedef enum system_module_level_e
     SYSTEM_MODULE_LEVEL_DEVICE,      /* 板载器件 */
     SYSTEM_MODULE_LEVEL_SERVICE,     /* 日志、协议、存储 */
     SYSTEM_MODULE_LEVEL_APP,         /* 业务 */
-    SYSTEM_MODULE_LEVEL_COUNT        /* 阶段数量，仅用于边界检查 */
+    SYSTEM_MODULE_LEVEL_COUNT        /* 类型数量，仅用于边界检查 */
 } system_module_level_t;
 
 /**
@@ -52,13 +52,13 @@ typedef void   (*system_module_deinit_fn_t)(void);   /* 模块反初始化回调
 /**
  * @brief 模块描述符
  *
- * 每个模块导出一个 const 实例，包含名字、阶段、同阶段顺序和 init/deinit 回调
+ * 每个模块导出一个 const 实例，包含名字、类型、同类型顺序和 init/deinit 回调
  */
 typedef struct system_module_s
 {
     const char                    *name;        /* 唯一名字，用于查重与查询 */
-    system_module_level_t          level;       /* 初始化阶段 */
-    uint16_t                       order;       /* 同阶段内顺序，越小越先 */
+    system_module_level_t          level;       /* 模块类型，决定初始化先后 */
+    uint16_t                       order;       /* 同类型内顺序，越小越先 */
     system_module_init_fn_t        init;        /* 初始化回调，可为 NULL */
     system_module_deinit_fn_t      deinit;      /* 反初始化回调，可为 NULL */
 } system_module_t;

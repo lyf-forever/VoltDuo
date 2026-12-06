@@ -1,7 +1,7 @@
 <!-- =========== ai-ds add begin =========== -->
 # component/module —— 模块注册与初始化表
 
-类 Linux `initcall` 的模块注册表，**不是设备树**：设备树描述硬件，这里决定"谁在什么阶段初始化"。
+类 Linux `initcall` 的模块注册表，**不是设备树**：设备树描述硬件，这里决定"谁在什么层级、按什么顺序初始化"。
 
 ## 初始化顺序
 
@@ -27,8 +27,8 @@ BOARD（时钟/引脚/控制台） → DEVICE（板载器件） → SERVICE（�
 const system_module_t g_xxx_module =
 {
     "xxx",                          /* 唯一名字 */
-    SYSTEM_MODULE_LEVEL_DEVICE,     /* 阶段 */
-    0U,                             /* 同阶段顺序 */
+    SYSTEM_MODULE_LEVEL_DEVICE,     /* 模块类型 */
+    0U,                             /* 同类型内顺序 */
     xxx_module_init,                /* int8_t (*)(void)，返回 0 成功 */
     NULL                            /* void (*)(void)，可为 NULL */
 };

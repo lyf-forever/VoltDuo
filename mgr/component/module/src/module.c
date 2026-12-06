@@ -30,7 +30,7 @@ static uint32_t             s_count;                      /* 已注册模块数�
  * @param  a [in] 模块 A
  * @param  b [in] 模块 B
  * @return 1 = A 在前，0 = A 在后
- * @note   level 升序；同 level 时 order 小的在前，相等保持原顺序
+ * @note   类型层级升序；同类型时 order 小的在前，相等保持原顺序
  */
 static uint8_t module_before(const system_module_t *a, const system_module_t *b)
 {
@@ -69,7 +69,7 @@ static void system_module_rollback(uint32_t failed_index)
  * @brief  注册模块
  * @param  module [in] 模块描述符，生命周期必须覆盖整个运行期
  * @return 0 = 成功，-1 = 参数为空/表满/名字重复
- * @note   按 level/order 插入排序；注册应在初始化之前完成
+ * @note   按模块类型层级与 order 插入排序；注册应在初始化之前完成
  */
 int8_t system_module_register(const system_module_t *module)
 {
