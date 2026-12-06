@@ -19,6 +19,27 @@ if(NOT EXISTS "${APM32F4_SDK}/Libraries/APM32F4xx_DAL_Driver")
     message(FATAL_ERROR "找不到 APM32F4 SDK：${APM32F4_SDK}\n请用 -DAPM32F4_SDK=<路径> 指定")
 endif()
 
+# ─────────────────────────────── 板型选择 ───────────────────────────────
+# device/ 下每个板级目录都提供 include/board_modules.h；BOARD 选中哪块，
+# 就只把该目录的 src 编进固件，其余板子完全不参与编译
+set(BOARD "voltduo_board" CACHE STRING "选择 device/<BOARD>/ 作为目标板")
+set(BOARD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/device/${BOARD}")
+
+if(NOT EXISTS "${BOARD_DIR}/include/board_modules.h")
+    file(GLOB BOARD_ENTRIES LIST_DIRECTORIES true "${CMAKE_CURRENT_SOURCE_DIR}/device/*")
+    set(BOARD_NAMES "")
+    foreach(entry ${BOARD_ENTRIES})
+        if(EXISTS "${entry}/include/board_modules.h")
+            get_filename_component(entry_name "${entry}" NAME)
+            list(APPEND BOARD_NAMES "${entry_name}")
+        endif()
+    endforeach()
+    message(FATAL_ERROR "无效的 BOARD='${BOARD}'：找不到 ${BOARD_DIR}/include/board_modules.h\n可选板型：${BOARD_NAMES}")
+endif()
+
+string(TOUPPER "${BOARD}" BOARD_MACRO)
+string(REPLACE "-" "_" BOARD_MACRO "${BOARD_MACRO}")
+
 set(SDK_LIB   "${APM32F4_SDK}/Libraries")
 set(DEVICE    "${SDK_LIB}/Device/Geehy/APM32F4xx")
 
@@ -29,8 +50,9 @@ list(FILTER DAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")
 
 # bsp：板级资源（时钟、GPIO、USART、CAN、NVIC、中断向量）
 file(GLOB_RECURSE BSP_SOURCES     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/src/*.c")
-# device：器件语义（板载 LED/按键 BSP）
-file(GLOB_RECURSE DEVICE_SOURCES  "${CMAKE_CURRENT_SOURCE_DIR}/device/*/src/*.c")
+# device：通用器件驱动（device/generic）+ 当前选中的板级绑定（device/<BOARD>）
+file(GLOB DEVICE_GENERIC_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/device/generic/src/*.c")
+file(GLOB BOARD_SOURCES         "${BOARD_DIR}/src/*.c")
 # service：通用服务（日志）
 file(GLOB_RECURSE SERVICE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/service/*/src/*.c")
 # component：与硬件无关的通用组件（当前为空）
@@ -43,7 +65,8 @@ set(PROJECT_SOURCES
     ${DEVICE}/Source/system_apm32f4xx.c
     ${DEVICE}/Source/gcc/startup_apm32f407xx.S
     ${BSP_SOURCES}
-    ${DEVICE_SOURCES}
+    ${DEVICE_GENERIC_SOURCES}
+    ${BOARD_SOURCES}
     ${SERVICE_SOURCES}
     ${COMPONENT_SOURCES}
     ${APP_SOURCES}
@@ -56,8 +79,8 @@ target_compile_definitions(${PROJECT_NAME}.elf PUBLIC
     USE_DAL_DRIVER
     APM32F407xx
     HSE_VALUE=25000000U       # 本板 25MHz 晶振（官方 Mini 板为 8MHz）
+    BOARD_${BOARD_MACRO}=1    # 当前板型，如 BOARD_VOLTDUO_BOARD
 )
-
 
 target_include_directories(${PROJECT_NAME}.elf PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/app/include
@@ -65,7 +88,7 @@ target_include_directories(${PROJECT_NAME}.elf PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/component/blink/include
     ${CMAKE_CURRENT_SOURCE_DIR}/component/module/include
     ${CMAKE_CURRENT_SOURCE_DIR}/device/generic/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/device/voltduo_board/include
+    ${BOARD_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/service/log/include
     ${SDK_LIB}/APM32F4xx_DAL_Driver/Include
     ${DEVICE}/Include

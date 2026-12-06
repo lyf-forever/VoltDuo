@@ -42,23 +42,12 @@
 
 /* =========== ai-ds modify begin =========== */
 /**
- * @brief   本板 GPIO 初始化
+ * @brief   板级公共 GPIO 初始化
  *
- * @note    配置本板 LED 引脚（PB0 红 / PB1 蓝），上电默认熄灭
+ * @note    当前没有板级公共引脚；LED 引脚由 device/voltduo_board 自行配置
+ *          后续新增继电器使能、CAN 收发器控制等板级公共引脚时在此补充
  */
 void DAL_GPIO_Config(void)
 {
-    GPIO_InitTypeDef GPIO_InitStruct = {0U};
-
-    __DAL_RCM_GPIOB_CLK_ENABLE();
-
-    GPIO_InitStruct.Pin   = LED_ALL_PINS;
-    GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStruct.Pull  = GPIO_NOPULL;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-    /* 红蓝 LED 同在 GPIOB，端口用红色灯的宏即可 */
-    DAL_GPIO_Init(LED_RED_GPIO_PORT, &GPIO_InitStruct);
-
-    DAL_GPIO_WritePin(LED_RED_GPIO_PORT, LED_ALL_PINS, GPIO_PIN_SET);   // 高电平 = 熄灭
 }
 /* =========== ai-ds modify end =========== */

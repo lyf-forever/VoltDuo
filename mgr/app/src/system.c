@@ -10,7 +10,7 @@
 #include "system.h"
 #include "module.h"
 #include "bsp_board_module.h"
-#include "led.h"
+#include "board_modules.h"
 
 /**
  * @brief  注册全部模块并按序初始化
@@ -26,8 +26,8 @@ int system_init(void)
     }
 #endif
 
-#if CONFIG_MODULE_BOARD_LED
-    if (0 != system_module_register(&g_led_module))
+#if CONFIG_MODULE_BOARD
+    if (0 != board_modules_register())
     {
         return -1;
     }

@@ -9,7 +9,7 @@
 |---|---|
 | `apm32f4xx_device_cfg.h` | `DAL_DeviceConfig()` / `DAL_SysClkConfig()` 声明，聚合其余 cfg 头 |
 | `apm32f4xx_rcm_cfg.h` | 外设时钟配置 |
-| `apm32f4xx_gpio_cfg.h` | 板载 LED 引脚宏（PB0/PB1）与 `DAL_GPIO_Config()` 声明 |
+| `apm32f4xx_gpio_cfg.h` | `DAL_GPIO_Config()` 声明（板级公共 GPIO 占位，当前为空） |
 | `apm32f4xx_usart_cfg.h` | `huart1` 声明与 USART1 配置 |
 | `apm32f4xx_can_cfg.h` | `hcan1` 声明与 CAN1 配置 |
 | `apm32f4xx_nvic_cfg.h` | 中断优先级分组与使能 |

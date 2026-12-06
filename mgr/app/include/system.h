@@ -19,8 +19,8 @@ extern "C" {
 #define CONFIG_MODULE_BSP_BOARD   1
 #endif
 
-#ifndef CONFIG_MODULE_BOARD_LED
-#define CONFIG_MODULE_BOARD_LED   1
+#ifndef CONFIG_MODULE_BOARD
+#define CONFIG_MODULE_BOARD   1
 #endif
 
 int  system_init(void);    /* 注册全部模块并按序初始化 */

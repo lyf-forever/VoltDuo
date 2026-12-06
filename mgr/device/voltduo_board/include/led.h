@@ -14,6 +14,18 @@ extern "C" {
 #include <stdint.h>
 #include "module.h"
 
+/* =========== ai-ds add begin =========== */
+/* 本板 LED 接线：VCC_3V3 → LED → 330/270Ω → MCU，低电平点亮
+ *   D2 红 = PB0；D3 蓝 = PB1；D4 绿为电源指示灯，直连 GND，不可控 */
+#define LED_RED_GPIO_PORT   GPIOB
+#define LED_BLUE_GPIO_PORT  GPIOB
+#define LED_RED_PIN     GPIO_PIN_0
+#define LED_BLUE_PIN    GPIO_PIN_1
+#define LED_ALL_PINS    (LED_RED_PIN | LED_BLUE_PIN)
+#define LED_ALL_GPIO_PORT   LED_RED_GPIO_PORT
+#define LED_GPIO_CLK_ENABLE()   __DAL_RCM_GPIOB_CLK_ENABLE()
+/* =========== ai-ds add end =========== */
+
 typedef enum led_id_e
 {
     LED_RED = 0,
@@ -21,11 +33,11 @@ typedef enum led_id_e
     LED_COUNT
 } led_id_t;
 
-void led_init(void);                       /* 绑定本板 LED 并全部熄灭 */
+void led_init(void);                       /* 配置并绑定本板 LED，全部熄灭 */
 void led_on(led_id_t id);                  /* 点亮指定 LED */
 void led_off(led_id_t id);                 /* 熄灭指定 LED */
 void led_toggle(led_id_t id);              /* 翻转指定 LED */
-void led_offAll(void);                    /* 全部熄灭 */
+void led_all_off(void);                    /* 全部熄灭 */
 void led_set_alternate(uint8_t red_on);    /* 红亮蓝灭 / 红灭蓝亮 */
 
 extern const system_module_t g_led_module; /* 模块描述符，供 system_init 注册 */

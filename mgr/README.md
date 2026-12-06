@@ -41,9 +41,9 @@ mgr/
 │   ├── comm/                   # SPI 核间帧（规划，第 9-10 周）
 │   ├── modbus/                 # Modbus TCP/RTU（规划，第 11-12 周）
 │   └── ota/                    # A/B 分区 OTA（规划，第 13-14 周）
-├── device/                     # 设备层：器件语义
+├── device/                     # 设备层：器件语义 + 板级绑定
 │   ├── generic/                # 通用器件驱动（LED 等，参数化引脚）
-│   └── voltduo_board/          # 本板绑定（LED：PB0 红 / PB1 蓝）
+│   └── voltduo_board/          # 本板绑定；BOARD 变量只选一块板编译
 ├── bsp/                        # 板级层：时钟/引脚/外设实例/中断
 │   ├── include/                # 7 个 *_cfg.h + int.h + bsp_board_module.h
 │   └── src/                    # 6 个 *_cfg.c + int.c + bsp_board_module.c
@@ -111,15 +111,15 @@ mgr/
 | 项 | 官方 | 本工程 | 位置 |
 |---|---|---|---|
 | HSE | 8 MHz | **25 MHz** | `bsp/src/apm32f4xx_device_cfg.c` 的 `PLLB`：`8U` → `25U` |
-| LED 引脚 | PE5/PE6 | **PB0/PB1** | `bsp` 引脚宏 + `device/voltduo_board/` |
+| LED 引脚 | PE5/PE6 | **PB0/PB1** | `device/voltduo_board/`（引脚宏 + GPIO 初始化） |
 | CAN1 引脚 | PA11/PA12 | **PB9/PB8** | `bsp/src/apm32f4xx_can_cfg.c` |
 | CAN1 模式/速率 | — | **待实现（TODO）** | `bsp/src/apm32f4xx_can_cfg.c` |
 | 应用入口 | 官方 CAN 回环自检 | **串口心跳 + LED 交替** | `app/src/main.c` |
 | `HSE_VALUE` | 默认 8 MHz | **25000000U** | `CMakeLists.txt` 编译宏 |
 | 链接库 | `nano` + `nosys` | 同官方 | `CMakeLists.txt` |
 
-初始化编排：`DAL_DeviceConfig()` 仍是全板初始化入口；`app` 目前是直接调用，未改成
-`bsp_board_init → device_init_all → service_init_all → app_init → app_start` 的形态；等业务变复杂时再落地。
+初始化编排：`system_init()`（`app/src/system.c`）注册 `bsp_board` 与当前板型的模块，交给
+`component/module` 按 level/order 初始化；`DAL_DeviceConfig()` 由 `bsp_board_module` 包装。
 
 > **当前状态**：`DAL_CAN1_Config()` 是 TODO 空函数，CAN 暂不参与运行；`main.c` 只验证
 > 时钟、USART1、LED 三条链路（banner + 心跳 + 红蓝交替）。
@@ -136,7 +136,16 @@ pyocd flash --pack "$PACK" -t apm32f407vg build/voltduo_mgr.hex
 pyocd reset --pack "$PACK" -t apm32f407vg
 ```
 
-当前编译占用：**FLASH 12960 B (1.24%) / RAM 2088 B (1.59%)**。
+板型用 `BOARD` cache 变量选择，默认 `voltduo_board`；新增板子后切 `-DBOARD=<目录名>`：
+
+```bash
+cmake --preset apm32-debug -DBOARD=voltduo_board
+```
+
+`device/` 下只有被选中的板级目录参与编译，且该目录必须提供 `include/board_modules.h`；
+非法值会在 configure 阶段报错并列出可选板型。切换板型或增删源文件后需重新执行 `cmake --preset`。
+
+当前编译占用：**FLASH 14064 B (1.34%) / RAM 2248 B (1.72%)**。
 
 串口 COM15 @115200，**先开串口再复位**：
 

@@ -166,6 +166,13 @@
 - 验证：**FLASH 14024 B (1.34%) / RAM 2248 B (1.72%)**；串口 banner + `lyf`；LED 红蓝交替正常。
 - 顺带修正：`bsp/src/apm32f4xx_gpio_cfg.c` 适配重命名后的 `LED_RED_GPIO_PORT` 宏。
 
+### 2026-12-06 · device 板型选择机制
+- CMake 新增 `BOARD` cache 变量（默认 `voltduo_board`）：校验 `device/<BOARD>/include/board_modules.h`，只编译 `device/generic` + 选中板目录，并生成 `BOARD_VOLTDUO_BOARD=1` 宏；非法值在 configure 阶段报错并列出可选板型。
+- 板级目录新增 `board_modules_register()` 统一注册入口；`app/src/system.c` 不再直接引用 `g_led_module`，`CONFIG_MODULE_BOARD_LED` 合并为 `CONFIG_MODULE_BOARD`。
+- LED 引脚宏与 GPIO 初始化从 `bsp` 移到 `device/voltduo_board`：`led.h` 提供端口/引脚/时钟宏，`led_init()` 自行配置推挽输出；`DAL_GPIO_Config()` 留空，待板级公共引脚使用。
+- 新增板子时：复制板级目录 → 改 `led.h` 与 `board_modules.c` → `-DBOARD=<名字>`，app 与 CMake 主体不动。
+- 验证：**FLASH 14064 B (1.34%) / RAM 2248 B (1.72%)**；烧录后串口 banner + `lyf` 正常；`-DBOARD=not_a_board` 报错并列出 `voltduo_board`。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |

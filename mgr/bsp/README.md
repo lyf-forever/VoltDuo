@@ -6,7 +6,7 @@
 ## 放什么
 
 - 晶振与 PLL 配置、总线分频、Flash 等待周期；
-- GPIO 引脚定义与复用号（AF）；
+- 芯片外设引脚定义与复用号（USART/CAN 等）；
 - USART / CAN / SPI / I2C / ADC 的实例配置与 MSP 初始化；
 - 中断优先级、中断服务函数；
 - `DAL_DeviceConfig()` —— 全板初始化入口；
@@ -15,6 +15,7 @@
 ## 不放什么
 
 - 器件语义（"LED 亮"、"传感器读温度" → `device/`）；
+- 板载器件引脚与 GPIO 初始化（→ `device/<board>/`，随板型选择）；
 - 协议与业务（→ `service/` / `app/`）；
 - 厂商库源码（→ `platform/` 外部 SDK）。
 

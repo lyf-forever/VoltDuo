@@ -12,7 +12,7 @@
 | D3 蓝灯 | PB1 | 低电平点亮 |
 | D4 绿灯 | — | 电源指示灯，直连 GND，不受控 |
 
-按键 PE3-PE6 暂未封装，等实际用到再加 `board_key`。
+按键 PE3-PE6 暂未封装，等实际用到再加 `led` 之外的 `key` 模块。
 
 ## 接口
 
@@ -27,13 +27,23 @@ void led_init(void);
 void led_on(led_id_t id);
 void led_off(led_id_t id);
 void led_toggle(led_id_t id);
-void led_offAll(void);
+void led_all_off(void);
 void led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
 ```
 
+## 模块注册
+
+`include/board_modules.h` 暴露统一入口：
+
+```c
+int board_modules_register(void);   /* 注册本板全部设备模块 */
+```
+
+`system_init()` 调用它完成本板模块注册，初始化顺序仍由 `component/module` 的 level/order 决定。新增板载器件时只改 `src/board_modules.c`。
+
 ## 依赖与前提
 
-- 引脚宏来自 `bsp/include/apm32f4xx_gpio_cfg.h`；GPIO 时钟与模式由 `bsp` 的 `DAL_GPIO_Config()` 配置；
-- 调用 `led_*` 前必须先执行 `DAL_DeviceConfig()` 和 `led_init()`；
-- 本目录不直接操作寄存器。
+- 引脚宏、GPIO 时钟与模式配置都在本目录（`led.h` / `led.c`），不再依赖 `bsp` 的 `DAL_GPIO_Config()`；
+- `led_init()` 自己开 GPIOB 时钟、配置推挽输出并置高熄灭；
+- 本目录通过 `-DBOARD=voltduo_board` 选中（默认值）。
 <!-- =========== ai-ds add end =========== -->

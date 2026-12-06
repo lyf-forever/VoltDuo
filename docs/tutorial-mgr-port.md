@@ -10,7 +10,7 @@
 
 | 项 | 验收值 |
 |---|---|
-| 编译 | `FLASH ≈ 12960 B (1.24%)`、`RAM ≈ 2088 B (1.59%)` |
+| 编译 | `FLASH ≈ 14064 B (1.34%)`、`RAM ≈ 2248 B (1.72%)` |
 | 烧录 | `pyocd flash` 成功，`skipped` 或 `programmed` 均可 |
 | 串口 | 复位后输出 banner + 周期 `lyf`，板上红蓝灯交替 |
 | 目录 | 六层：`app / service / device / bsp / platform / component` |
@@ -108,19 +108,22 @@ done
 
 3. **闪烁引擎** `component/blink/{include/blink.h,src/blink.c}`：纯逻辑，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED。
 
-同时要在 `bsp` 里补三处（都属于"本板事实"）：
+同时要在板级绑定目录（`device/voltduo_board`）里补齐本板事实：
 
-1. `bsp/include/apm32f4xx_gpio_cfg.h` 定义引脚宏：
+1. `include/led.h` 定义端口/引脚/时钟宏：
    ```c
-   #define LED_GPIO_PORT   GPIOB
-   #define LED_RED_PIN     GPIO_PIN_0
-   #define LED_BLUE_PIN    GPIO_PIN_1
-   #define LED_ALL_PINS    (LED_RED_PIN | LED_BLUE_PIN)
+   #define LED_RED_GPIO_PORT   GPIOB
+   #define LED_RED_PIN         GPIO_PIN_0
+   #define LED_BLUE_PIN        GPIO_PIN_1
+   #define LED_ALL_PINS        (LED_RED_PIN | LED_BLUE_PIN)
+   #define LED_GPIO_CLK_ENABLE()   __DAL_RCM_GPIOB_CLK_ENABLE()
    ```
-2. `bsp/src/apm32f4xx_gpio_cfg.c` 的 `DAL_GPIO_Config()` 里开 GPIOB 时钟、配推挽输出、上电置高（熄灭）；
-3. `DAL_DeviceConfig()` 按顺序调用：时钟 → GPIO → USART1 → CAN1 → NVIC；LED 由 `DAL_GPIO_Config()` 初始化。
+2. `src/led.c` 的 `led_gpio_init()` 开 GPIOB 时钟、配推挽输出、上电置高（熄灭），由 `led_init()` 调用；
+3. `include/board_modules.h` + `src/board_modules.c` 提供 `board_modules_register()`，`system_init()` 只依赖这个统一入口，不直接引用具体板型。
 
-`app/src/main.c` 用 `led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `led_set_alternate(on)`。
+> 板载器件引脚放 `device/<board>/`，随 `BOARD` 变量选择；USART/CAN 等芯片外设引脚仍留在 `bsp/`。
+
+`app/src/main.c` 用 `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `led_set_alternate(on)`。
 
 ## 4. 只改板级差异
 
@@ -238,7 +241,8 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
     "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
     "cacheVariables": {
       "CMAKE_BUILD_TYPE": "Debug",
-      "APM32F4_SDK": "D:/Embedded_learn/APM32/APM32F4/APM32F4xx_DAL_SDK_V1.3.2"
+      "APM32F4_SDK": "D:/Embedded_learn/APM32/APM32F4/APM32F4xx_DAL_SDK_V1.3.2",
+      "BOARD": "voltduo_board"
     }
   }],
   "buildPresets": [{ "name": "apm32-debug", "configurePreset": "apm32-debug" }]
@@ -252,16 +256,25 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 file(GLOB DAL_SOURCES "${SDK_LIB}/APM32F4xx_DAL_Driver/Source/*.c")
 list(FILTER DAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")   # 模板文件不是源码
 file(GLOB_RECURSE BSP_SOURCES     "bsp/src/*.c")
-file(GLOB_RECURSE DEVICE_SOURCES  "device/*/src/*.c")
 file(GLOB_RECURSE SERVICE_SOURCES "service/*/src/*.c")
 file(GLOB_RECURSE COMPONENT_SOURCES "component/*/src/*.c")
 file(GLOB_RECURSE APP_SOURCES     "app/src/*.c")
+
+# device/：通用驱动 + 当前 BOARD 选中的一块板
+set(BOARD "voltduo_board" CACHE STRING "选择 device/<BOARD>/ 作为目标板")
+set(BOARD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/device/${BOARD}")
+if(NOT EXISTS "${BOARD_DIR}/include/board_modules.h")
+    message(FATAL_ERROR "无效的 BOARD='${BOARD}'")
+endif()
+file(GLOB DEVICE_GENERIC_SOURCES "device/generic/src/*.c")
+file(GLOB BOARD_SOURCES "${BOARD_DIR}/src/*.c")
 
 set(PROJECT_SOURCES
     ${DAL_SOURCES}
     ${DEVICE}/Source/system_apm32f4xx.c
     ${DEVICE}/Source/gcc/startup_apm32f407xx.S
-    ${BSP_SOURCES} ${DEVICE_SOURCES} ${SERVICE_SOURCES} ${COMPONENT_SOURCES} ${APP_SOURCES})
+    ${BSP_SOURCES} ${DEVICE_GENERIC_SOURCES} ${BOARD_SOURCES}
+    ${SERVICE_SOURCES} ${COMPONENT_SOURCES} ${APP_SOURCES})
 
 # 2) 宏
 target_compile_definitions(${PROJECT_NAME}.elf PUBLIC
@@ -286,6 +299,8 @@ add_custom_command(TARGET ${PROJECT_NAME}.elf POST_BUILD
 
 `nano.specs` + `nosys.specs` 缺一不可：`log.c` 用了 `vprintf`，会拉进 newlib 的 `_write/_sbrk/_read` 等系统调用；`nosys` 提供空实现，否则链接报 `undefined reference to _sbrk`。
 
+**板型选择**：`device/` 下每块板必须提供 `include/board_modules.h` 并实现 `board_modules_register()`；`BOARD` 只让选中的板目录参与编译。新增板子时复制板级目录、改引脚与器件，再 `-DBOARD=<目录名>`，`app/` 与 CMake 主体不动。`BOARD` 是 cache 变量，切换后要重新 configure。
+
 ## 6. 编译
 
 ```bash
@@ -298,8 +313,8 @@ cmake --build --preset apm32-debug
 
 ```
 Memory region         Used Size  Region Size  %age Used
-           FLASH:       12960 B         1 MB      1.24%
-             RAM:        2088 B       128 KB      1.59%
+           FLASH:       14064 B         1 MB      1.34%
+             RAM:        2248 B       128 KB      1.72%
 ```
 
 产物：`build/voltduo_mgr.elf/.hex/.bin/.map`，以及给 clangd 用的 `compile_commands.json`。

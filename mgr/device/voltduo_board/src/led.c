@@ -8,7 +8,6 @@
 
 #include "led.h"
 #include "gen_led.h"
-#include "apm32f4xx_gpio_cfg.h"
 #include <stddef.h>
 
 static gen_led_t s_led[LED_COUNT];
@@ -28,15 +27,35 @@ static gen_led_t *led_periphParam_get(led_id_t id)
 }
 
 /**
- * @brief  绑定本板 LED（PB0 红 / PB1 蓝，低电平点亮）并全部熄灭
+ * @brief  配置本板 LED 引脚
  * @return 无
- * @note   引脚时钟与模式必须已由 bsp 的 DAL_GPIO_Config() 配置
+ * @note   低电平点亮，因此配置完成后先输出高电平熄灭
+ */
+static void led_gpio_init(void)
+{
+    GPIO_InitTypeDef gpio_init = {0};
+
+    LED_GPIO_CLK_ENABLE();
+
+    gpio_init.Pin   = LED_ALL_PINS;
+    gpio_init.Mode  = GPIO_MODE_OUTPUT_PP;
+    gpio_init.Pull  = GPIO_NOPULL;
+    gpio_init.Speed = GPIO_SPEED_FREQ_LOW;
+    DAL_GPIO_Init(LED_ALL_GPIO_PORT, &gpio_init);
+
+    DAL_GPIO_WritePin(LED_ALL_GPIO_PORT, LED_ALL_PINS, GPIO_PIN_SET);
+}
+
+/**
+ * @brief  配置并绑定本板 LED（PB0 红 / PB1 蓝，低电平点亮），全部熄灭
+ * @return 无
  */
 void led_init(void)
 {
+    led_gpio_init();
     gen_led_bind(&s_led[LED_RED],  LED_RED_GPIO_PORT,  LED_RED_PIN,  1U);
     gen_led_bind(&s_led[LED_BLUE], LED_BLUE_GPIO_PORT, LED_BLUE_PIN, 1U);
-    led_offAll();
+    led_all_off();
 }
 
 /**
@@ -76,7 +95,7 @@ void led_toggle(led_id_t id)
  * @brief  全部 LED 熄灭
  * @return 无
  */
-void led_offAll(void)
+void led_all_off(void)
 {
     uint32_t i;
 
