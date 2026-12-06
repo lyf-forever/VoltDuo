@@ -36,7 +36,7 @@ void led_on(led_id_t id);                  /* 点亮指定 LED */
 void led_off(led_id_t id);                 /* 熄灭指定 LED */
 void led_toggle(led_id_t id);              /* 翻转指定 LED */
 void led_all_off(void);                    /* 全部熄灭 */
-void led_set_alternate(uint8_t red_on);    /* 红亮蓝灭 / 红灭蓝亮 */
+void led_alternate_set(uint8_t red_on);    /* 红亮蓝灭 / 红灭蓝亮 */
 
 extern const system_module_t g_led_module; /* 模块描述符，供 system_init 注册 */
 

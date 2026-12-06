@@ -25,7 +25,7 @@ static blink_t s_blink;
 
 static void App_LedWrite(uint8_t on)
 {
-    led_set_alternate(on);
+    led_alternate_set(on);
 }
 
 blink_init(&s_blink, 500U, App_LedWrite);

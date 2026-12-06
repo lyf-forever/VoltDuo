@@ -16,9 +16,9 @@ BOARD（时钟/引脚/控制台） → DEVICE（板载器件） → SERVICE（�
 | 函数 | 作用 |
 |---|---|
 | `system_module_register(mod)` | 注册模块，按 `level/order` 插入排序；重名/表满返回 -1 |
-| `system_module_init_all()` | 按序初始化；某个失败则逆序回滚已初始化的模块 |
-| `system_module_deinit_all()` | 逆序反初始化 |
-| `system_module_get_state(name)` | 查询模块状态 |
+| `system_module_all_init()` | 按序初始化；某个失败则逆序回滚已初始化的模块 |
+| `system_module_all_deinit()` | 逆序反初始化 |
+| `system_module_state_get(name)` | 查询模块状态 |
 | `system_module_count()` | 已注册模块数量 |
 
 ## 模块描述符
@@ -29,7 +29,7 @@ const system_module_t g_xxx_module =
     "xxx",                          /* 唯一名字 */
     SYSTEM_MODULE_LEVEL_DEVICE,     /* 阶段 */
     0U,                             /* 同阶段顺序 */
-    xxx_module_init,                /* int (*)(void)，返回 0 成功 */
+    xxx_module_init,                /* int8_t (*)(void)，返回 0 成功 */
     NULL                            /* void (*)(void)，可为 NULL */
 };
 ```

@@ -103,7 +103,7 @@ done
    } led_id_t;
 
    void led_init(void);
-   void led_set_alternate(uint8_t red_on);
+   void led_alternate_set(uint8_t red_on);
    ```
 
 3. **闪烁引擎** `component/blink/{include/blink.h,src/blink.c}`：纯逻辑，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED。
@@ -123,7 +123,7 @@ done
 
 > 板载器件引脚放 `device/<board>/`，随 `BOARD` 变量选择；USART/CAN 等芯片外设引脚仍留在 `bsp/`。
 
-`app/src/main.c` 用 `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `led_set_alternate(on)`。
+`app/src/main.c` 用 `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `led_alternate_set(on)`。
 
 ## 4. 只改板级差异
 

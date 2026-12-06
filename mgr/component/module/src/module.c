@@ -114,7 +114,7 @@ int8_t system_module_register(const system_module_t *module)
  * @return 0 = 全部成功，-1 = 某个模块失败（已回滚）
  * @note   init 为 NULL 的模块直接标记为已初始化；失败模块由自身负责清理
  */
-int8_t system_module_init_all(void)
+int8_t system_module_all_init(void)
 {
     uint32_t i;
 
@@ -150,7 +150,7 @@ int8_t system_module_init_all(void)
  * @return 无
  * @note   deinit 为 NULL 的模块只改状态
  */
-void system_module_deinit_all(void)
+void system_module_all_deinit(void)
 {
     uint32_t i = s_count;
 
@@ -173,7 +173,7 @@ void system_module_deinit_all(void)
  * @param  name [in] 模块名
  * @return 模块状态；未找到返回 UNREGISTERED
  */
-system_module_state_t system_module_get_state(const char *name)
+system_module_state_t system_module_state_get(const char *name)
 {
     uint32_t i;
 

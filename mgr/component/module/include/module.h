@@ -4,7 +4,7 @@
  * @brief   模块注册与初始化表（类 Linux initcall，不是设备树）
  *
  * 只负责"注册、排序、初始化、回滚、反初始化"，不依赖任何芯片头文件
- * 使用前先 app_modules_register() 注册，再 system_module_init_all()
+ * 使用前先 system_module_register() 注册，再 system_module_all_init()
  * 约定了四级顺序：BOARD → DEVICE → SERVICE → APP，同级按 order 升序
  */
 
@@ -49,9 +49,9 @@ typedef struct system_module_s
 } system_module_t;
 
 int8_t system_module_register(const system_module_t *module);    /* 注册模块，按 level/order 排序 */
-int8_t system_module_init_all(void);                             /* 按序初始化，失败回滚 */
-void system_module_deinit_all(void);                             /* 逆序反初始化 */
-system_module_state_t system_module_get_state(const char *name); /* 查询模块状态 */
+int8_t system_module_all_init(void);                             /* 按序初始化，失败回滚 */
+void system_module_all_deinit(void);                             /* 逆序反初始化 */
+system_module_state_t system_module_state_get(const char *name); /* 查询模块状态 */
 uint32_t system_module_count(void);                              /* 已注册模块数量 */
 
 #ifdef __cplusplus

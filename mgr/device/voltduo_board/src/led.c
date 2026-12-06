@@ -110,7 +110,7 @@ void led_all_off(void)
  * @param  red_on [in] 1 = 红亮蓝灭，0 = 红灭蓝亮
  * @return 无
  */
-void led_set_alternate(uint8_t red_on)
+void led_alternate_set(uint8_t red_on)
 {
     gen_led_write(&s_led[LED_RED], red_on);
     gen_led_write(&s_led[LED_BLUE], (uint8_t)!red_on);

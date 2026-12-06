@@ -75,6 +75,6 @@ static void DelayLoop(volatile uint32_t count)
  */
 static void App_LedWrite(uint8_t on)
 {
-    led_set_alternate(on);
+    led_alternate_set(on);
 }
 /* =========== ai-ds modify end =========== */

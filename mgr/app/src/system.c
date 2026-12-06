@@ -33,7 +33,7 @@ int8_t system_init(void)
     }
 #endif
 
-    if (0 != system_module_init_all())
+    if (0 != system_module_all_init())
     {
         return -1;
     }
@@ -48,6 +48,6 @@ int8_t system_init(void)
  */
 void system_deinit(void)
 {
-    system_module_deinit_all();
+    system_module_all_deinit();
 }
 /* =========== ai-ds add end =========== */

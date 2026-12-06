@@ -28,7 +28,7 @@ void led_on(led_id_t id);
 void led_off(led_id_t id);
 void led_toggle(led_id_t id);
 void led_all_off(void);
-void led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
+void led_alternate_set(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
 ```
 
 ## 模块注册

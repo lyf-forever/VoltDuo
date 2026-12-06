@@ -179,6 +179,12 @@
 - 实测：RAM 不变（2248 B），FLASH +4 B（符号扩展）；`int8_t` 的收益是取值范围明确，不是省内存/提速。
 - `AGENTS.md` 新增第十一节，记录该约定。
 
+### 2026-12-07 · 函数命名：动作词统一放最后
+- `system_module_init_all` → `system_module_all_init`，`system_module_deinit_all` → `system_module_all_deinit`，`system_module_get_state` → `system_module_state_get`。
+- `led_set_alternate` → `led_alternate_set`。
+- 同步 module/blink/board README 与移植教程；`AGENTS.md` 第八节新增“动作词永远放最后”规则。
+- 仅改名，编译占用不变：**FLASH 14068 B / RAM 2248 B**。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |
