@@ -52,12 +52,13 @@ void DAL_GPIO_Config(void)
 
     __DAL_RCM_GPIOB_CLK_ENABLE();
 
-    GPIO_InitStruct.Pin   = BOARD_LED_ALL_PINS;
+    GPIO_InitStruct.Pin   = LED_ALL_PINS;
     GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
     GPIO_InitStruct.Pull  = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-    DAL_GPIO_Init(BOARD_LED_GPIO_PORT, &GPIO_InitStruct);
+    /* 红蓝 LED 同在 GPIOB，端口用红色灯的宏即可 */
+    DAL_GPIO_Init(LED_RED_GPIO_PORT, &GPIO_InitStruct);
 
-    DAL_GPIO_WritePin(BOARD_LED_GPIO_PORT, BOARD_LED_ALL_PINS, GPIO_PIN_SET);   // 高电平 = 熄灭
+    DAL_GPIO_WritePin(LED_RED_GPIO_PORT, LED_ALL_PINS, GPIO_PIN_SET);   // 高电平 = 熄灭
 }
 /* =========== ai-ds modify end =========== */

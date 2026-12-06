@@ -42,17 +42,18 @@ void gen_led_write(gen_led_t *led, uint8_t on)
 
     if ((NULL == led) || (NULL == led->port) || (0U == led->pin))
     {
-        return;
+        return;    // 无效返回
     }
 
-    if (on)
+    if (on)   // 点亮
     {
         state = led->active_low ? GPIO_PIN_RESET : GPIO_PIN_SET;
     }
-    else
+    else      // 熄灭
     {
         state = led->active_low ? GPIO_PIN_SET : GPIO_PIN_RESET;
     }
+
     DAL_GPIO_WritePin(led->port, led->pin, state);
 }
 

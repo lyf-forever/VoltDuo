@@ -33,7 +33,8 @@ mgr/
 ├── README.md                   # 本文件
 ├── app/                        # 应用层：业务编排
 │   ├── include/main.h
-│   └── src/main.c              # 官方例程原样（CAN 回环自检）
+│   ├── include/system.h        # CONFIG_MODULE_* 开关 + system_init
+│   └── src/{main.c, system.c}  # main 最小验证；system.c 模块组合根
 ├── service/                    # 服务层：通用能力
 │   ├── log/                    # 日志（官方 LOG 组件，已实现）
 │   ├── can/                    # BMS CAN 处理（规划，第 9-10 周）
@@ -44,10 +45,11 @@ mgr/
 │   ├── generic/                # 通用器件驱动（LED 等，参数化引脚）
 │   └── voltduo_board/          # 本板绑定（LED：PB0 红 / PB1 蓝）
 ├── bsp/                        # 板级层：时钟/引脚/外设实例/中断
-│   ├── include/                # 7 个 *_cfg.h + apm32f4xx_int.h
-│   └── src/                    # 6 个 *_cfg.c + apm32f4xx_int.c
+│   ├── include/                # 7 个 *_cfg.h + int.h + bsp_board_module.h
+│   └── src/                    # 6 个 *_cfg.c + int.c + bsp_board_module.c
 ├── component/                  # 组件层：纯逻辑、可单测
-│   └── blink/                  # 闪烁引擎（不依赖硬件）
+│   ├── blink/                  # 闪烁引擎（不依赖硬件）
+│   └── module/                 # 模块注册与初始化表（类 initcall）
 ├── platform/                   # 平台层：厂商库（外部 SDK）
 ├── ld/apm32f407xg_flash.ld     # 链接脚本
 ├── cmake/arm-none-eabi.cmake   # 工具链文件

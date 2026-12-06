@@ -9,7 +9,8 @@
 - GPIO 引脚定义与复用号（AF）；
 - USART / CAN / SPI / I2C / ADC 的实例配置与 MSP 初始化；
 - 中断优先级、中断服务函数；
-- `DAL_DeviceConfig()` —— 全板初始化入口。
+- `DAL_DeviceConfig()` —— 全板初始化入口；
+- `bsp_board_module` —— 把上述初始化包装成注册表可用的模块描述符。
 
 ## 不放什么
 

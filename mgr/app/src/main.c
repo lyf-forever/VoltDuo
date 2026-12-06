@@ -8,7 +8,8 @@
 
 #include "main.h"
 #include "apm32f4xx_device_cfg.h"
-#include "board_led.h"
+#include "system.h"
+#include "led.h"
 #include "blink.h"
 #include "log.h"
 
@@ -33,11 +34,13 @@ int main(void)
         "================================\r\n";
     uint32_t last_beat;
 
-    /* 板级：时钟 + GPIO + USART1 + CAN1(待实现) + NVIC */
-    DAL_DeviceConfig();
+    /* 注册并初始化所有模块：bsp_board（BOARD）→ led（DEVICE） */
+    if (0 != system_init())
+    {
+        Error_Handler();
+    }
 
-    /* 器件层：绑定本板 LED；闪烁策略交给 component/blink */
-    board_led_init();
+    /* 闪烁策略交给 component/blink，输出绑定到本板 LED */
     blink_init(&s_blink, HEARTBEAT_MS, App_LedWrite);
 
     LOG_Print("%s", banner);
@@ -72,6 +75,6 @@ static void DelayLoop(volatile uint32_t count)
  */
 static void App_LedWrite(uint8_t on)
 {
-    board_led_set_alternate(on);
+    led_set_alternate(on);
 }
 /* =========== ai-ds modify end =========== */

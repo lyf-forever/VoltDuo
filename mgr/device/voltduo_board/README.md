@@ -17,23 +17,23 @@
 ## 接口
 
 ```c
-typedef enum board_led_id_e {
-    BOARD_LED_RED = 0,
-    BOARD_LED_BLUE,
-    BOARD_LED_COUNT
-} board_led_id_t;
+typedef enum led_id_e {
+    LED_RED = 0,
+    LED_BLUE,
+    LED_COUNT
+} led_id_t;
 
-void board_led_init(void);
-void board_led_on(board_led_id_t id);
-void board_led_off(board_led_id_t id);
-void board_led_toggle(board_led_id_t id);
-void board_led_all_off(void);
-void board_led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
+void led_init(void);
+void led_on(led_id_t id);
+void led_off(led_id_t id);
+void led_toggle(led_id_t id);
+void led_offAll(void);
+void led_set_alternate(uint8_t red_on);   /* 红亮蓝灭 / 红灭蓝亮 */
 ```
 
 ## 依赖与前提
 
 - 引脚宏来自 `bsp/include/apm32f4xx_gpio_cfg.h`；GPIO 时钟与模式由 `bsp` 的 `DAL_GPIO_Config()` 配置；
-- 调用 `board_led_*` 前必须先执行 `DAL_DeviceConfig()` 和 `board_led_init()`；
+- 调用 `led_*` 前必须先执行 `DAL_DeviceConfig()` 和 `led_init()`；
 - 本目录不直接操作寄存器。
 <!-- =========== ai-ds add end =========== -->

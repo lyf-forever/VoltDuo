@@ -95,15 +95,15 @@ done
    void gen_led_toggle(gen_led_t *led);
    ```
 
-2. **本板绑定** `device/voltduo_board/{include/board_led.h,src/board_led.c}`：把 PB0/PB1、低电平点亮绑定到 `gen_led_t`。
+2. **本板绑定** `device/voltduo_board/{include/led.h,src/led.c}`：把 PB0/PB1、低电平点亮绑定到 `gen_led_t`。
 
    ```c
-   typedef enum board_led_id_e {
-       BOARD_LED_RED = 0, BOARD_LED_BLUE, BOARD_LED_COUNT
-   } board_led_id_t;
+   typedef enum led_id_e {
+       LED_RED = 0, LED_BLUE, LED_COUNT
+   } led_id_t;
 
-   void board_led_init(void);
-   void board_led_set_alternate(uint8_t red_on);
+   void led_init(void);
+   void led_set_alternate(uint8_t red_on);
    ```
 
 3. **闪烁引擎** `component/blink/{include/blink.h,src/blink.c}`：纯逻辑，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED。
@@ -112,15 +112,15 @@ done
 
 1. `bsp/include/apm32f4xx_gpio_cfg.h` 定义引脚宏：
    ```c
-   #define BOARD_LED_GPIO_PORT   GPIOB
-   #define BOARD_LED_RED_PIN     GPIO_PIN_0
-   #define BOARD_LED_BLUE_PIN    GPIO_PIN_1
-   #define BOARD_LED_ALL_PINS    (BOARD_LED_RED_PIN | BOARD_LED_BLUE_PIN)
+   #define LED_GPIO_PORT   GPIOB
+   #define LED_RED_PIN     GPIO_PIN_0
+   #define LED_BLUE_PIN    GPIO_PIN_1
+   #define LED_ALL_PINS    (LED_RED_PIN | LED_BLUE_PIN)
    ```
 2. `bsp/src/apm32f4xx_gpio_cfg.c` 的 `DAL_GPIO_Config()` 里开 GPIOB 时钟、配推挽输出、上电置高（熄灭）；
 3. `DAL_DeviceConfig()` 按顺序调用：时钟 → GPIO → USART1 → CAN1 → NVIC；LED 由 `DAL_GPIO_Config()` 初始化。
 
-`app/src/main.c` 用 `board_led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `board_led_set_alternate(on)`。
+`app/src/main.c` 用 `led_init()` + `blink_init(&s_blink, 500U, App_LedWrite)`，回调里调用 `led_set_alternate(on)`。
 
 ## 4. 只改板级差异
 
@@ -181,7 +181,7 @@ void DAL_CAN1_Config(void)
 
 ```c
 DAL_DeviceConfig();
-board_led_init();
+led_init();
 blink_init(&s_blink, 500U, App_LedWrite);
 LOG_Print("%s", banner);
 
@@ -350,7 +350,7 @@ PY
 | 烧录成功但串口无输出 | 开串口太晚（banner 只在启动时打印一次） | 先开串口再 `pyocd reset` |
 | 串口乱码 | `HSE_VALUE` 与 `PLLB` 不匹配 | 两者必须同为 25 MHz 口径 |
 | `pyocd list` 显示 F103 | 探针自报自身固件型号 | 用 `read32 0xE0042000` 读 `0x0009a413` 校验 |
-| 自检通过但板上灯不亮 | 驱动的是官方板引脚（PE5/PE6），不是本板 PB0/PB1 | 用 `board_led_*()`；确认引脚宏与硬件一致 |
+| 自检通过但板上灯不亮 | 驱动的是官方板引脚（PE5/PE6），不是本板 PB0/PB1 | 用 `led_*()`；确认引脚宏与硬件一致 |
 
 ## 10. 完成检查表
 

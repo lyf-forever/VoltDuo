@@ -21,7 +21,10 @@
 
 ## 当前内容
 
-- `src/main.c`、`include/main.h`：官方例程原样（CAN 内部回环自检），未改动。
+- `include/system.h` + `src/system.c`：**组合根**，用 `CONFIG_MODULE_*` 决定注入哪些模块，`system_init()` 一次完成注册与按序初始化；
+- `src/main.c`、`include/main.h`：最小验证（banner + 心跳 + LED 交替），不再逐个初始化外设。
+
+> `system.c` 是组合根，允许引用各层模块描述符（包括 `bsp`）；这是唯一例外，其他 app 文件仍遵守上面的依赖规则。
 
 ## 规划（原 mgr/app）
 

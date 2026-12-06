@@ -1,0 +1,62 @@
+/* =========== ai-ds add begin =========== */
+/**
+ * @file    module.h
+ * @brief   模块注册与初始化表（类 Linux initcall，不是设备树）
+ *
+ * 只负责"注册、排序、初始化、回滚、反初始化"，不依赖任何芯片头文件
+ * 使用前先 app_modules_register() 注册，再 system_module_init_all()
+ * 约定了四级顺序：BOARD → DEVICE → SERVICE → APP，同级按 order 升序
+ */
+
+#ifndef COMPONENT_MODULE_H
+#define COMPONENT_MODULE_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include <stdint.h>
+
+#define SYSTEM_MODULE_MAX   16U   /* 注册表容量，按需调整 */
+
+typedef enum system_module_level_e
+{
+    SYSTEM_MODULE_LEVEL_BOARD = 0,   /* 时钟、引脚、控制台 */
+    SYSTEM_MODULE_LEVEL_DEVICE,      /* 板载器件 */
+    SYSTEM_MODULE_LEVEL_SERVICE,     /* 日志、协议、存储 */
+    SYSTEM_MODULE_LEVEL_APP,         /* 业务 */
+    SYSTEM_MODULE_LEVEL_COUNT
+} system_module_level_t;
+
+typedef enum system_module_state_e
+{
+    SYSTEM_MODULE_STATE_UNREGISTERED = 0,
+    SYSTEM_MODULE_STATE_REGISTERED,
+    SYSTEM_MODULE_STATE_INITIALIZED,
+    SYSTEM_MODULE_STATE_FAILED
+} system_module_state_t;
+
+typedef int  (*system_module_init_fn_t)(void);
+typedef void (*system_module_deinit_fn_t)(void);
+
+typedef struct system_module_s
+{
+    const char           *name;      /* 唯一名字，用于查重与查询 */
+    system_module_level_t level;     /* 初始化阶段 */
+    uint16_t              order;     /* 同阶段内顺序，越小越先 */
+    system_module_init_fn_t   init;  /* 初始化回调，可为 NULL */
+    system_module_deinit_fn_t deinit;/* 反初始化回调，可为 NULL */
+} system_module_t;
+
+int  system_module_register(const system_module_t *module);      /* 注册模块，按 level/order 排序 */
+int  system_module_init_all(void);                               /* 按序初始化，失败回滚 */
+void system_module_deinit_all(void);                             /* 逆序反初始化 */
+system_module_state_t system_module_get_state(const char *name); /* 查询模块状态 */
+uint32_t system_module_count(void);                              /* 已注册模块数量 */
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* COMPONENT_MODULE_H */
+/* =========== ai-ds add end =========== */

@@ -63,6 +63,7 @@ target_include_directories(${PROJECT_NAME}.elf PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/app/include
     ${CMAKE_CURRENT_SOURCE_DIR}/bsp/include
     ${CMAKE_CURRENT_SOURCE_DIR}/component/blink/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/component/module/include
     ${CMAKE_CURRENT_SOURCE_DIR}/device/generic/include
     ${CMAKE_CURRENT_SOURCE_DIR}/device/voltduo_board/include
     ${CMAKE_CURRENT_SOURCE_DIR}/service/log/include

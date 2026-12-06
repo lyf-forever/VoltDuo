@@ -38,10 +38,11 @@
 /* =========== ai-ds add begin =========== */
 /* 本板 LED 接线：VCC_3V3 → LED → 330/270Ω → MCU，低电平点亮
  *   D2 红 = PB0；D3 蓝 = PB1；D4 绿为电源指示灯，直连 GND，不可控 */
-#define BOARD_LED_GPIO_PORT   GPIOB
-#define BOARD_LED_RED_PIN     GPIO_PIN_0
-#define BOARD_LED_BLUE_PIN    GPIO_PIN_1
-#define BOARD_LED_ALL_PINS    (BOARD_LED_RED_PIN | BOARD_LED_BLUE_PIN)
+#define LED_RED_GPIO_PORT   GPIOB
+#define LED_BLUE_GPIO_PORT  GPIOB
+#define LED_RED_PIN     GPIO_PIN_0
+#define LED_BLUE_PIN    GPIO_PIN_1
+#define LED_ALL_PINS    (LED_RED_PIN | LED_BLUE_PIN)
 /* =========== ai-ds add end =========== */
 
 /* Exported typedef *******************************************************/

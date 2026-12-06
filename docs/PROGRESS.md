@@ -99,7 +99,7 @@
 ### 2026-12-05 · 去掉官方板 BSP，改为本板适配
 - 删除 `device/board_apm32f407_mini/`：它适配官方 Mini 板（LED 在 PE5/PE6、按键 PA0/PA1），与本板无关，复制它等于把别人的板子焊进工程。
 - 新增 `device/voltduo_board/`：本板 LED 驱动，接口 `voltduo_gen_led_on/off/toggle/all_off`，引脚 PB0（红）/ PB1（蓝），低电平点亮。
-- `bsp/` 板级改动：`gpio_cfg` 实现 LED 引脚初始化；`device_cfg` 注释掉官方 `BOARD_LED_Config` 与 `board_apm32f407_mini.h`；`can_cfg` 引脚由 PA11/PA12 改为本板 PB9/PB8。
+- `bsp/` 板级改动：`gpio_cfg` 实现 LED 引脚初始化；`device_cfg` 注释掉官方 `LED_Config` 与 `board_apm32f407_mini.h`；`can_cfg` 引脚由 PA11/PA12 改为本板 PB9/PB8。
 - `app/src/main.c`：`BOARD_gen_led_on(LED2/LED3)` 换为 `voltduo_gen_led_on(VOLTDUO_LED_RED/BLUE)`（`ai-ds` 标记）。
 - 构建：去掉 `BOARD_APM32F407_MINI` 宏，include 改指 `device/voltduo_board/include`。
 - 验证：**FLASH 15436 B (1.47%) / RAM 2128 B (1.62%)**；串口 `PASSED`；`GPIOB ODR = 0x00000001`（红灭蓝亮），证明本板 BSP 真正生效。
@@ -151,11 +151,20 @@
 
 ### 2026-12-06 · 拆分通用 LED 驱动 / 本板绑定 / 闪烁引擎
 - `device/generic/led`：参数化 `gen_led_t`（port/pin/active_low），提供 `gen_led_bind/on/off/toggle/write`，不绑定具体板。
-- `device/voltduo_board/board_led`：把 PB0/PB1、低电平点亮绑定到 `gen_led_t`，对外 `board_led_*`。
+- `device/voltduo_board/led`：把 PB0/PB1、低电平点亮绑定到 `gen_led_t`，对外 `led_*`。
 - `component/blink`：纯逻辑闪烁引擎，`blink_tick(now_ms)` 每半周期翻转，通过回调写 LED，可在 PC 单测。
-- 删除 `drv_led.h/.c` 与空的 `device/common` 占位；`main.c` 改为 `board_led_init()` + `blink_init(..., 500ms, ...)`，心跳与 LED 均用 `DAL_GetTick()` 定时。
+- 删除 `drv_led.h/.c` 与空的 `device/common` 占位；`main.c` 改为 `led_init()` + `blink_init(..., 500ms, ...)`，心跳与 LED 均用 `DAL_GetTick()` 定时。
 - 验证：**FLASH 13320 B (1.27%) / RAM 2120 B (1.62%)**；串口 banner + 周期 `lyf`；`GPIOB ODR` 在 `0x2`/`0x1` 间切换。
 - 文档：各级 README、`mgr/README` 目录树、移植教程同步。
+
+### 2026-12-06 · 模块注册与初始化表（类 Linux initcall）
+- `component/module/`：静态槽位数组 + 插入排序；四级顺序 BOARD → DEVICE → SERVICE → APP，同层按 `order`；初始化失败逆序回滚；按名查状态；无动态内存、无 RTOS 依赖。
+- `bsp/src/bsp_board_module.c`：把 `DAL_DeviceConfig()` 包装成 BOARD 级模块。
+- `device/voltduo_board/src/led.c`：导出 `g_led_module`（DEVICE 级），`init` 调 `led_init()`。
+- `app/include/system.h` + `src/system.c`：**组合根**；`CONFIG_MODULE_BSP_BOARD` / `CONFIG_MODULE_BOARD_LED` 条件注入，`system_init()` 一次完成注册与初始化。
+- `app/src/main.c`：不再直接调 `DAL_DeviceConfig()`/`led_init()`，改为 `system_init()`；失败进 `Error_Handler()`。
+- 验证：**FLASH 14024 B (1.34%) / RAM 2248 B (1.72%)**；串口 banner + `lyf`；LED 红蓝交替正常。
+- 顺带修正：`bsp/src/apm32f4xx_gpio_cfg.c` 适配重命名后的 `LED_RED_GPIO_PORT` 宏。
 
 ## 三、下一步（近 3 天）
 
