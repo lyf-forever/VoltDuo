@@ -14,6 +14,8 @@
 extern "C" {
 #endif
 
+#include <stdint.h>
+
 /* 模块注入开关：1 = 注册并初始化，0 = 不注册 */
 #ifndef CONFIG_MODULE_BSP_BOARD
 #define CONFIG_MODULE_BSP_BOARD   1
@@ -23,7 +25,7 @@ extern "C" {
 #define CONFIG_MODULE_BOARD   1
 #endif
 
-int  system_init(void);    /* 注册全部模块并按序初始化 */
+int8_t system_init(void);    /* 注册全部模块并按序初始化 */
 void system_deinit(void);  /* 逆序反初始化全部模块 */
 
 #ifdef __cplusplus

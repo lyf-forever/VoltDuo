@@ -66,7 +66,7 @@ static void system_module_rollback(uint32_t failed_index)
  * @return 0 = 成功，-1 = 参数为空/表满/名字重复
  * @note   按 level/order 插入排序；注册应在初始化之前完成
  */
-int system_module_register(const system_module_t *module)
+int8_t system_module_register(const system_module_t *module)
 {
     uint32_t i;
     uint32_t pos;
@@ -114,13 +114,13 @@ int system_module_register(const system_module_t *module)
  * @return 0 = 全部成功，-1 = 某个模块失败（已回滚）
  * @note   init 为 NULL 的模块直接标记为已初始化；失败模块由自身负责清理
  */
-int system_module_init_all(void)
+int8_t system_module_init_all(void)
 {
     uint32_t i;
 
     for (i = 0U; i < s_count; i++)
     {
-        int ret = 0;
+        int8_t ret = 0;
 
         if (SYSTEM_MODULE_STATE_REGISTERED != s_slots[i].state)
         {

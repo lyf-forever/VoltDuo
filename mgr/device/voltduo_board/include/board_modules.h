@@ -14,7 +14,9 @@
 extern "C" {
 #endif
 
-int board_modules_register(void);   /* 注册本板全部设备模块 */
+#include <stdint.h>
+
+int8_t board_modules_register(void);   /* 注册本板全部设备模块 */
 
 #ifdef __cplusplus
 }

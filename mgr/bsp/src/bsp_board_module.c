@@ -15,7 +15,7 @@
  * @return 0 = 成功
  * @note   失败时 DAL 内部已调用 Error_Handler
  */
-static int bsp_board_module_init(void)
+static int8_t bsp_board_module_init(void)
 {
     DAL_DeviceConfig();
     return 0;

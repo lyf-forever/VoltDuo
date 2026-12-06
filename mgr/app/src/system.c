@@ -17,7 +17,7 @@
  * @return 0 = 成功，-1 = 注册或初始化失败（失败的初始化已回滚）
  * @note   必须在 RTOS / 业务启动之前调用
  */
-int system_init(void)
+int8_t system_init(void)
 {
 #if CONFIG_MODULE_BSP_BOARD
     if (0 != system_module_register(&g_bsp_board_module))

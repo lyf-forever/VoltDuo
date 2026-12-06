@@ -14,7 +14,6 @@ extern "C" {
 #include <stdint.h>
 #include "module.h"
 
-/* =========== ai-ds add begin =========== */
 /* 本板 LED 接线：VCC_3V3 → LED → 330/270Ω → MCU，低电平点亮
  *   D2 红 = PB0；D3 蓝 = PB1；D4 绿为电源指示灯，直连 GND，不可控 */
 #define LED_RED_GPIO_PORT   GPIOB
@@ -24,7 +23,6 @@ extern "C" {
 #define LED_ALL_PINS    (LED_RED_PIN | LED_BLUE_PIN)
 #define LED_ALL_GPIO_PORT   LED_RED_GPIO_PORT
 #define LED_GPIO_CLK_ENABLE()   __DAL_RCM_GPIOB_CLK_ENABLE()
-/* =========== ai-ds add end =========== */
 
 typedef enum led_id_e
 {

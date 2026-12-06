@@ -36,7 +36,7 @@ typedef enum system_module_state_e
     SYSTEM_MODULE_STATE_FAILED
 } system_module_state_t;
 
-typedef int  (*system_module_init_fn_t)(void);
+typedef int8_t (*system_module_init_fn_t)(void);
 typedef void (*system_module_deinit_fn_t)(void);
 
 typedef struct system_module_s
@@ -48,8 +48,8 @@ typedef struct system_module_s
     system_module_deinit_fn_t deinit;/* 反初始化回调，可为 NULL */
 } system_module_t;
 
-int  system_module_register(const system_module_t *module);      /* 注册模块，按 level/order 排序 */
-int  system_module_init_all(void);                               /* 按序初始化，失败回滚 */
+int8_t system_module_register(const system_module_t *module);    /* 注册模块，按 level/order 排序 */
+int8_t system_module_init_all(void);                             /* 按序初始化，失败回滚 */
 void system_module_deinit_all(void);                             /* 逆序反初始化 */
 system_module_state_t system_module_get_state(const char *name); /* 查询模块状态 */
 uint32_t system_module_count(void);                              /* 已注册模块数量 */

@@ -15,7 +15,7 @@
  * @brief  注册本板全部设备模块
  * @return 0 = 成功，-1 = 注册失败
  */
-int board_modules_register(void)
+int8_t board_modules_register(void)
 {
     if (0 != system_module_register(&g_led_module))
     {

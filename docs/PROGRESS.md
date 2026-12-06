@@ -173,6 +173,12 @@
 - 新增板子时：复制板级目录 → 改 `led.h` 与 `board_modules.c` → `-DBOARD=<名字>`，app 与 CMake 主体不动。
 - 验证：**FLASH 14064 B (1.34%) / RAM 2248 B (1.72%)**；烧录后串口 banner + `lyf` 正常；`-DBOARD=not_a_board` 报错并列出 `voltduo_board`。
 
+### 2026-12-07 · 状态返回值统一为 int8_t
+- 模块注册/初始化、`system_init()`、`board_modules_register()` 等状态返回统一 `int8_t`（0 成功，-1 失败）；错误码不能用 `uint8_t`，否则 -1 会变成 255。
+- `main`、`_write`、`fputc`、`LOG_FUNC_T` 等 libc/厂商固定签名保持 `int`。
+- 实测：RAM 不变（2248 B），FLASH +4 B（符号扩展）；`int8_t` 的收益是取值范围明确，不是省内存/提速。
+- `AGENTS.md` 新增第十一节，记录该约定。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |

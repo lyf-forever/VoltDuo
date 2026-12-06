@@ -120,7 +120,7 @@ void led_set_alternate(uint8_t red_on)
  * @brief  模块初始化回调：绑定本板 LED
  * @return 0 = 成功
  */
-static int led_module_init(void)
+static int8_t led_module_init(void)
 {
     led_init();
     return 0;
