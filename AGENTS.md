@@ -84,9 +84,9 @@
 
 ## 八、代码命名规范（用户约定）
 
-- **结构体**定义以 `_s` 结尾；
-- **枚举**定义以 `_e` 结尾；
-- **typedef** 别名以 `_t` 结尾。
+- **结构体** tag 以 `_s` 结尾，typedef 别名以 `_t` 结尾；
+- **枚举** tag 与 typedef 别名都用 `_e` 结尾；
+- **函数指针等其它 typedef** 别名以 `_t` 结尾。
 
 ```c
 typedef struct log_frame_s {
@@ -97,7 +97,7 @@ typedef struct log_frame_s {
 typedef enum log_level_e {
     LOG_LVL_FATAL = 0,
     LOG_LVL_DEBUG
-} log_level_t;
+} log_level_e;
 ```
 
 规则：
@@ -108,7 +108,8 @@ typedef enum log_level_e {
 4. 板级绑定 API 用 `<器件>_<动作>`（`init` / `on` / `off` / `toggle` 等），例如 `led_on()`；
 5. 通用器件驱动 API 统一为 `gen_<器件>_<动作>`，例如 `gen_led_on()`；两层前缀不得混用；
 6. **函数名中的动作词永远放最后**：`system_module_all_init()`、`system_module_state_get()`、`led_alternate_set()`；不写 `system_module_init_all()`、`system_module_get_state()`、`led_set_alternate()`；
-7. 上述规则只约束函数名，结构体/枚举/宏的命名不受动作位置影响。
+7. 上述规则只约束函数名，结构体/枚举/宏的命名不受动作位置影响；
+8. 枚举 typedef 与 tag 同名，都以 `_e` 结尾，例如 `typedef enum foo_e { ... } foo_e;`。
 
 ## 九、函数注释规范（用户约定）
 
@@ -155,7 +156,7 @@ void gen_led_on(gen_led_t *led)
 typedef struct system_module_s
 {
     const char                    *name;        /* 唯一名字，用于查重与查询 */
-    system_module_level_t          level;       /* 初始化阶段 */
+    system_module_level_e          level;       /* 初始化阶段 */
     uint16_t                       order;       /* 同阶段内顺序，越小越先 */
     system_module_init_fn_t        init;        /* 初始化回调，可为 NULL */
     system_module_deinit_fn_t      deinit;      /* 反初始化回调，可为 NULL */
@@ -164,7 +165,7 @@ typedef struct system_module_s
 int8_t system_module_register(const system_module_t *module);        /* 注册模块，按 level/order 排序 */
 int8_t system_module_all_init(void);                                 /* 按序初始化，失败回滚 */
 void   system_module_all_deinit(void);                               /* 逆序反初始化 */
-system_module_state_t system_module_state_get(const char *name);     /* 查询模块状态 */
+system_module_state_e system_module_state_get(const char *name);     /* 查询模块状态 */
 uint32_t system_module_count(void);                                  /* 已注册模块数量 */
 ```
 
@@ -224,6 +225,6 @@ static uint32_t             s_count;                      /* 已注册模块数�
 typedef enum system_module_state_e
 {
     ...
-} system_module_state_t;
+} system_module_state_e;
 ```
 <!-- =========== ai-ds add end =========== -->

@@ -19,7 +19,7 @@
 typedef struct system_module_slot_s
 {
     const system_module_t  *module;    /* 模块描述符，生命周期覆盖整个运行期 */
-    system_module_state_t   state;     /* 当前注册/初始化状态 */
+    system_module_state_e   state;     /* 当前注册/初始化状态 */
 } system_module_slot_t;
 
 static system_module_slot_t s_slots[SYSTEM_MODULE_MAX];   /* 已注册模块槽位，按 level/order 排序 */
@@ -169,7 +169,7 @@ void system_module_all_deinit(void)
  * @param  name [in] 模块名
  * @return 模块状态；未找到返回 UNREGISTERED
  */
-system_module_state_t system_module_state_get(const char *name)
+system_module_state_e system_module_state_get(const char *name)
 {
     uint32_t i;   /* 槽位遍历下标 */
 

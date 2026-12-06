@@ -212,6 +212,12 @@
 - `system_module_level_t` 的说明从“模块初始化阶段”改为“模块类型（层级）”：BOARD/DEVICE/SERVICE/APP 首先是模块所属层，初始化顺序是注册表按该类型排序的结果。
 - `level` / `order` 字段注释、`module.c` 排序说明、module README 同步改为“按类型排序，再按 order 排序”。
 
+### 2026-12-07 · 枚举 typedef 统一用 _e
+- `system_module_level_t` → `system_module_level_e`，`system_module_state_t` → `system_module_state_e`，`led_id_t` → `led_id_e`。
+- 枚举 tag 与 typedef 同名、都以 `_e` 结尾；结构体仍是 tag `_s`、别名 `_t`，函数指针 typedef 仍用 `_t`。
+- `AGENTS.md` 第八节更新命名规则；module/led 相关 README 与移植教程同步。
+- 验证：编译通过，**FLASH 14056 B / RAM 2248 B** 不变。
+
 ## 三、下一步（近 3 天）
 
 | # | 任务 | 通过标准 |

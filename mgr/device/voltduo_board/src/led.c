@@ -10,14 +10,14 @@
 #include "gen_led.h"
 #include <stddef.h>
 
-static gen_led_t s_led[LED_COUNT];   /* 本板 LED 对象表，按 led_id_t 索引 */
+static gen_led_t s_led[LED_COUNT];   /* 本板 LED 对象表，按 led_id_e 索引 */
 
 /**
  * @brief  按 ID 取 LED 对象
  * @param  id [in] LED 编号
  * @return LED 对象指针；ID 越界返回 0
  */
-static gen_led_t *led_periphParam_get(led_id_t id)
+static gen_led_t *led_periphParam_get(led_id_e id)
 {
     if ((unsigned)id >= (unsigned)LED_COUNT)
     {
@@ -64,7 +64,7 @@ void led_init(void)
  * @return 无
  * @note   ID 越界时无操作
  */
-void led_on(led_id_t id)
+void led_on(led_id_e id)
 {
     gen_led_on(led_periphParam_get(id));
 }
@@ -75,7 +75,7 @@ void led_on(led_id_t id)
  * @return 无
  * @note   ID 越界时无操作
  */
-void led_off(led_id_t id)
+void led_off(led_id_e id)
 {
     gen_led_off(led_periphParam_get(id));
 }
@@ -86,7 +86,7 @@ void led_off(led_id_t id)
  * @return 无
  * @note   ID 越界时无操作
  */
-void led_toggle(led_id_t id)
+void led_toggle(led_id_e id)
 {
     gen_led_toggle(led_periphParam_get(id));
 }

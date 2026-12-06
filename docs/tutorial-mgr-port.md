@@ -100,7 +100,7 @@ done
    ```c
    typedef enum led_id_e {
        LED_RED = 0, LED_BLUE, LED_COUNT
-   } led_id_t;
+   } led_id_e;
 
    void led_init(void);
    void led_alternate_set(uint8_t red_on);

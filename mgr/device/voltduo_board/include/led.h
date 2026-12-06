@@ -34,12 +34,12 @@ typedef enum led_id_e
     LED_RED = 0,   /* 红灯 D2，PB0 */
     LED_BLUE,      /* 蓝灯 D3，PB1 */
     LED_COUNT      /* LED 数量，仅用于边界检查 */
-} led_id_t;
+} led_id_e;
 
 void led_init(void);                       /* 配置并绑定本板 LED，全部熄灭 */
-void led_on(led_id_t id);                  /* 点亮指定 LED */
-void led_off(led_id_t id);                 /* 熄灭指定 LED */
-void led_toggle(led_id_t id);              /* 翻转指定 LED */
+void led_on(led_id_e id);                  /* 点亮指定 LED */
+void led_off(led_id_e id);                 /* 熄灭指定 LED */
+void led_toggle(led_id_e id);              /* 翻转指定 LED */
 void led_all_off(void);                    /* 全部熄灭 */
 void led_alternate_set(uint8_t red_on);    /* 红亮蓝灭 / 红灭蓝亮 */
 
